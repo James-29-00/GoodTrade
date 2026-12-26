@@ -1086,6 +1086,10 @@ html{scroll-padding-top:4rem}
     const REAL_HANGER = 'images/img08.webp';
     const HANGER_FIT = {"tgt-est2024-lavender": [23.6, 65.83, 192.0, 210.66, 23.6, 26.4, 192.0, 56.44], "thegoodtrade-triple-good-white": [23.6, 65.83, 192.0, 210.33, 23.6, 26.4, 192.0, 56.44], "tgt-est2024-khaki": [23.6, 65.83, 192.0, 232.19, 23.6, 26.4, 192.0, 56.44], "tgt-future-black": [23.6, 65.83, 192.0, 212.84, 23.6, 26.4, 192.0, 56.44], "tgt-smoke-black": [23.6, 65.83, 192.0, 241.37, 23.6, 26.4, 192.0, 56.44], "tgt-better-together": [23.6, 65.83, 192.0, 218.34, 23.6, 26.4, 192.0, 56.44]};
 
+    // The whole hanger from the Est. 2024 front photo, drawn over every other front photo (filled after loading)
+    let FRONT_HANGER = '';
+    const frontHangerSVG = () => `<image href="${FRONT_HANGER}" x="23.6" y="26.4" width="192" height="252.5" style="pointer-events:none" />`;
+
     function photoGarmentSVG(p, s, view, onRail) {
       const fit = onRail && HANGER_FIT[p.id];
       const trial = onRail && p.id === 'tgt-est2024-black';
@@ -1093,7 +1097,7 @@ html{scroll-padding-top:4rem}
         <svg viewBox="0 0 240 300" width="${s}" height="${Math.round(s * 1.25)}" class="overflow-visible">
           ${trial || fit ? '' : hangerSVG(240, onRail)}
           <g class="garment-body">
-            ${fit ? `<image href="${REAL_HANGER}" x="${fit[4]}" y="${fit[5]}" width="${fit[6]}" height="${fit[7]}" /><image href="${p.photo[view]}" x="${fit[0]}" y="${fit[1]}" width="${fit[2]}" height="${fit[3]}" />` : trial ? `<image href="${TRIAL_TEE}" x="23.6" y="26.4" width="192.0" height="252.5" />` : `<image href="${p.photo[view]}" x="14" y="${onRail ? 55 : 60}" width="212" height="210" preserveAspectRatio="xMidYMin meet" style="filter: drop-shadow(0 6px 6px rgba(0,0,0,.22))" />`}
+            ${fit ? `${view === 'front' && FRONT_HANGER ? '' : `<image href="${REAL_HANGER}" x="${fit[4]}" y="${fit[5]}" width="${fit[6]}" height="${fit[7]}" />`}<image href="${p.photo[view]}" x="${fit[0]}" y="${fit[1]}" width="${fit[2]}" height="${fit[3]}" />${view === 'front' && FRONT_HANGER ? frontHangerSVG() : ''}` : trial ? `<image href="${TRIAL_TEE}" x="23.6" y="26.4" width="192.0" height="252.5" />` : `<image href="${p.photo[view]}" x="14" y="${onRail ? 55 : 60}" width="212" height="210" preserveAspectRatio="xMidYMin meet" style="filter: drop-shadow(0 6px 6px rgba(0,0,0,.22))" />`}
           </g>
         </svg>
       `;
@@ -1558,7 +1562,7 @@ html{scroll-padding-top:4rem}
       const onHanger = view === 'front' && p.id === 'tgt-est2024-black' && !HANGER_FIT[p.id];
       const art = onHanger
         ? `<image href="${TRIAL_TEE}" x="23.6" y="26.4" width="192" height="252.5" />`
-        : `<image href="${REAL_HANGER}" x="23.6" y="26.4" width="192" height="56.44" style="pointer-events:none" /><image href="${p.photo[view]}" x="23.6" y="65.83" width="192" height="222" preserveAspectRatio="xMidYMin meet" />`;
+        : `${view === 'front' && FRONT_HANGER ? '' : `<image href="${REAL_HANGER}" x="23.6" y="26.4" width="192" height="56.44" style="pointer-events:none" />`}<image href="${p.photo[view]}" x="23.6" y="65.83" width="192" height="222" preserveAspectRatio="xMidYMin meet" />${view === 'front' && FRONT_HANGER ? frontHangerSVG() : ''}`;
       return `<svg viewBox="16 22 208 268" class="overflow-visible" style="width:${width};height:auto">${art}</svg>`;
     }
 
@@ -2144,6 +2148,24 @@ html{scroll-padding-top:4rem}
     return cut;
   }
 
+  // Lift just the hanger (hook and both whole arms) out of the Est. 2024 front photo
+  async function hangerOnly() {
+    const img = new Image();
+    img.src = TRIAL_TEE;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    // Cut along a smooth outline of the wood and hook, so the edges have no rough bits (photo pixels, 711 wide)
+    const outline = new Path2D('M265.5 144 L275 139.5 L282.5 134 L290 127.5 L297.5 118 L305 109 L312.5 99 L322.5 90 L332.5 84.5 L345 81 L356 80 L367.5 81 L380 85 L392.5 92 L402.5 102.5 L412.5 116 L422.5 127.5 L432.5 137.5 L441.5 144.5 Q443 146 442.5 149 L437 163 Q436 165.5 433.5 164.8 L424 160 L412.5 154 L356 123.8 L295 154 L282.5 160 L270 165 Q267.500 166 266.5 163.500 L264 152 L263.800 147 Q263.800 145 265.5 144 Z M340 0 H375 V81.500 H340 Z');
+    const k = c.width / 711;
+    g.globalCompositeOperation = 'destination-in';
+    g.setTransform(k, 0, 0, k, 0, 0);
+    g.fill(outline);
+    return c.toDataURL('image/png');
+  }
+
   const title = words => words.map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(' ');
 
   async function load() {
@@ -2200,6 +2222,7 @@ html{scroll-padding-top:4rem}
       changed = true;
     }
     if (!changed) return;
+    try { FRONT_HANGER = await hangerOnly(); } catch (e) {}
     const rank = p => ORDER.includes(p.id) ? ORDER.indexOf(p.id) : ORDER.length;
     products.sort((a, b) => rank(a) - rank(b));
     document.querySelector('#catalog h2').textContent = `Full Collection — ${products.length} Designs`;
