@@ -556,11 +556,12 @@
 <style>/* Bag, search and store windows sit above the rail arrows */ #cart-drawer,#search-overlay,#store-modal{z-index:70} #toast{z-index:80} body:has(#cart-drawer:not(.hidden)) #toast{bottom:230px;width:max-content;max-width:90vw}</style>
 <style>/* Catalog cards fill rows from the left */ #catalog-grid{display:flex;flex-wrap:wrap;justify-content:flex-start} #catalog-grid>div{width:100%} @media (min-width:640px){#catalog-grid>div{width:calc((100% - 2rem) / 2)}} @media (min-width:1024px){#catalog-grid>div{width:calc((100% - 4rem) / 3)}}</style>
 <style>.choose-size{border:1px solid #171717;color:#171717;background:transparent;transition:background-color .2s,color .2s}.choose-size:hover,.choose-size:focus-visible{background:#171717;color:#fff}</style>
+<style>#hero.loading #rack-container,#hero.loading .rack-stage+div{visibility:hidden}</style>
 </head>
 <body class="antialiased selection:bg-neutral-900 selection:text-white">
 
   <!-- Hero Section: Ultra-Minimal Header + Single Hanging Rack + Active Product Info -->
-  <section id="hero" class="studio-hero w-full overflow-hidden">
+  <section id="hero" class="studio-hero w-full overflow-hidden loading">
     <!-- Top Navigation Bar -->
     <header class="w-full h-16 px-5 sm:px-10 flex items-center justify-between relative z-40">
       <!-- Optical left spacer on desktop -->
@@ -2019,8 +2020,7 @@
   // Remove the solid green or magenta background, then crop to the shirt
   async function cutOut(url) {
     const img = new Image();
-    img.src = url;
-    await img.decode();
+    await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; img.src = url; });
     const k = Math.min(1, 1000 / img.naturalHeight);
     const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
     const c = document.createElement('canvas');
@@ -2084,13 +2084,17 @@
       groups[slug].views[m[3].toLowerCase()] = `shirts/${f.name}?v=${f.sha.slice(0, 8)}`;
     });
 
+    // Download all photos together, not one after another
+    await Promise.all(Object.values(groups).flatMap(group => {
+      group.cut = {};
+      return Object.entries(group.views).map(async ([view, url]) => {
+        try { group.cut[view] = await cutOut(url); } catch (e) {}
+      });
+    }));
+
     let changed = false;
     for (const slug of Object.keys(groups).sort()) {
-      const { price, views } = groups[slug];
-      const cut = {};
-      for (const view of Object.keys(views)) {
-        try { cut[view] = await cutOut(views[view]); } catch (e) {}
-      }
+      const { price, cut } = groups[slug];
       let p = products.find(x => x.id === (KNOWN[slug] || 'shirt-' + slug));
       const waiting = !p && WAITING.find(x => x.id === KNOWN[slug]);
       if (waiting) {
@@ -2137,7 +2141,10 @@
     dispatchEvent(new Event('shirts:ready'));
   }
 
-  addEventListener('load', () => load().catch(() => {}));
+  // Keep the rack hidden until all shirts are ready, so it never shows only a few
+  const reveal = () => document.getElementById('hero').classList.remove('loading');
+  addEventListener('DOMContentLoaded', () => load().catch(() => {}).finally(reveal));
+  setTimeout(reveal, 10000);
 })();
 </script>
 <style>
