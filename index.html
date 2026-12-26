@@ -1512,7 +1512,7 @@ html{scroll-padding-top:4rem}
       return `<div class="view-toggle ${position}" data-view="${view}" onclick="event.stopPropagation()">${button('front', 'Front')}${button('back', 'Back')}</div>`;
     }
 
-    // Moves the black highlight, then fades in the new photo once it has loaded
+    // Moves the black highlight, then flips to the new photo once it has loaded (Back turns right, Front turns back)
     function swapView(stage, p, view, width, stillWanted) {
       const toggle = stage.querySelector('.view-toggle');
       toggle.dataset.view = view;
@@ -1522,8 +1522,22 @@ html{scroll-padding-top:4rem}
       img.decode().catch(() => {}).then(() => {
         const holder = stage.querySelector('.vt-photo');
         if (!stillWanted() || !holder.isConnected) return;
-        holder.innerHTML = quickViewSVG(p, view, width);
-        holder.firstElementChild.classList.add('vt-fade');
+        const show = () => { holder.innerHTML = quickViewSVG(p, view, width); };
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || !holder.animate) {
+          show();
+          holder.firstElementChild.classList.add('vt-fade');
+          return;
+        }
+        const turn = view === 'back' ? 90 : -90;
+        const at = deg => ({ transform: `perspective(900px) rotateY(${deg}deg)` });
+        holder.getAnimations().forEach(a => a.cancel());
+        const out = holder.animate([at(0), at(turn)], { duration: 200, easing: 'ease-in', fill: 'forwards' });
+        out.onfinish = () => {
+          if (!stillWanted()) return out.cancel();
+          show();
+          out.cancel();
+          holder.animate([at(-turn), at(0)], { duration: 220, easing: 'ease-out' });
+        };
       });
     }
 
