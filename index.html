@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>THE GOOD TRADE — Premium Streetwear</title>
+  <meta name="description" content="Heavyweight Pro-Club tees from The Good Trade. Pre-order online, shipping within Luzon.">
+  <meta property="og:title" content="The Good Trade">
+  <meta property="og:description" content="Heavyweight Pro-Club tees from The Good Trade. Pre-order online, shipping within Luzon.">
   <style>
     :root {
       --bg-top: #f5f5f3;
@@ -369,21 +372,21 @@
       }
     }
     /* Nav, dots, keyboard focus */
-    #hero header nav {
+    header#site-header nav {
       font-size: 15px;
     }
-    #hero header nav a {
+    header#site-header nav a {
       padding: 4px 0;
       border-bottom: 2px solid transparent;
     }
-    #hero header nav a[aria-current] {
+    header#site-header nav a[aria-current] {
       border-bottom-color: #b91c1c;
     }
-    #hero header button[aria-label="Open search"] {
+    header#site-header button[aria-label="Open search"] {
       background: transparent;
       border-color: transparent;
     }
-    #hero header button[aria-label="Open search"]:hover {
+    header#site-header button[aria-label="Open search"]:hover {
       background: rgba(0,0,0,.06);
     }
     .rack-item:focus-visible {
@@ -392,7 +395,7 @@
       border-radius: 10px;
     }
     @media (max-width: 480px) {
-      #hero header nav {
+      header#site-header nav {
         font-size: 12px;
       }
     }
@@ -463,15 +466,15 @@
       }
     }
     /* Type scale */
-    #hero header > a {
+    header#site-header > a {
       font-size: 18px;
       font-weight: 700;
     }
-    #hero header nav a {
+    header#site-header nav a {
       font-size: 15px;
       font-weight: 500;
     }
-    #hero header button {
+    header#site-header button {
       font-size: 15px;
     }
     #hero p:has(+ .sale-big) {
@@ -507,13 +510,13 @@
       font-weight: 700;
     }
     @media (max-width: 768px) {
-      #hero header > a {
+      header#site-header > a {
         font-size: 14px;
       }
-      #hero header nav a {
+      header#site-header nav a {
         font-size: 12px;
       }
-      #hero header button {
+      header#site-header button {
         font-size: 12px;
       }
       #hero p:has(+ .sale-big) {
@@ -527,21 +530,21 @@
       }
     }
     @media (max-width: 480px) {
-      #hero header {
+      header#site-header {
         padding-left: 10px;
         padding-right: 10px;
         gap: 4px;
       }
-      #hero header > a {
+      header#site-header > a {
         font-size: 12px;
       }
-      #hero header nav {
+      header#site-header nav {
         gap: 8px;
       }
-      #hero header > div {
+      header#site-header > div {
         gap: 4px;
       }
-      #hero header button[aria-label="Open search"] {
+      header#site-header button[aria-label="Open search"] {
         padding-left: 6px;
         padding-right: 6px;
       }
@@ -559,14 +562,20 @@
 <style>/* Loading skeleton while the shirt photos are prepared */
 #hero.loading #rack-container,#hero.loading .rack-arrow,#hero.loading .rack-stage+div{visibility:hidden}
 .skeleton{display:none}
-#hero.loading .skeleton{display:flex;position:absolute;left:0;right:0;top:38px;justify-content:center;gap:28px;pointer-events:none;animation:pulse-sk 1.2s ease-in-out infinite alternate}
-.skeleton i{display:block;background:#dddcd8;width:34px;height:270px;border-radius:14px}
-.skeleton i.tee{width:240px;height:290px;border-radius:0;clip-path:polygon(32% 0,68% 0,100% 18%,88% 34%,78% 28%,78% 100%,22% 100%,22% 28%,12% 34%,0 18%)}
+#hero.loading .skeleton{display:flex;position:absolute;left:0;right:0;top:16px;justify-content:center;align-items:flex-start;gap:22px;pointer-events:none}
+.skeleton svg{flex:none;fill:#e4e3df;animation:pulse-sk 1.4s ease-in-out infinite alternate}
+.skeleton .sk-side{width:54px;height:279px}
+.skeleton .sk-tee{width:240px;height:310px;margin:0 14px}
+.skeleton .sk-side .sk-hook{stroke-width:2.6}
+.skeleton .sk-hook{fill:none;stroke:#c9c7c2;stroke-width:3;stroke-linecap:round}
+.skeleton svg:nth-child(3),.skeleton svg:nth-child(5){animation-delay:.15s}
+.skeleton svg:nth-child(2),.skeleton svg:nth-child(6){animation-delay:.3s}
+.skeleton svg:nth-child(1),.skeleton svg:nth-child(7){animation-delay:.45s}
 #hero.loading .rack-stage+div{position:relative}
-#hero.loading .rack-stage+div::before{content:"";visibility:visible;position:absolute;left:50%;top:0;width:240px;height:150px;transform:translateX(-50%);animation:pulse-sk 1.2s ease-in-out infinite alternate;background:linear-gradient(#dddcd8 0 0) center 4px/220px 20px no-repeat,linear-gradient(#dddcd8 0 0) center 40px/150px 28px no-repeat,linear-gradient(#dddcd8 0 0) center 92px/220px 48px no-repeat}
-@keyframes pulse-sk{from{opacity:1}to{opacity:.45}}
-@media (max-width:768px){.skeleton i:not(.tee){width:20px}.skeleton i.tee{width:200px}#hero.loading .skeleton{gap:14px}}
-@media (prefers-reduced-motion:reduce){#hero.loading .skeleton,#hero.loading .rack-stage+div::before{animation:none}}</style>
+#hero.loading .rack-stage+div::before{content:"";visibility:visible;position:absolute;left:50%;top:8px;width:220px;height:120px;transform:translateX(-50%);animation:pulse-sk 1.4s ease-in-out infinite alternate;--c:linear-gradient(#e4e3df 0 0);background:var(--c) center 0/180px 14px no-repeat,var(--c) center 26px/96px 14px no-repeat,var(--c) center 62px/200px 42px no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120'%3E%3Crect x='20' width='180' height='14' rx='7'/%3E%3Crect x='62' y='26' width='96' height='14' rx='7'/%3E%3Crect x='10' y='62' width='200' height='42' rx='21'/%3E%3C/svg%3E") center top no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120'%3E%3Crect x='20' width='180' height='14' rx='7'/%3E%3Crect x='62' y='26' width='96' height='14' rx='7'/%3E%3Crect x='10' y='62' width='200' height='42' rx='21'/%3E%3C/svg%3E") center top no-repeat}
+@keyframes pulse-sk{from{opacity:1}to{opacity:.5}}
+@media (max-width:768px){#hero.loading .skeleton{gap:6px}.skeleton .sk-side{width:32px;height:250px}.skeleton .sk-side:first-child,.skeleton .sk-side:last-child{display:none}.skeleton .sk-tee{width:200px;height:258px;margin:0 4px}}
+@media (prefers-reduced-motion:reduce){.skeleton svg,#hero.loading .rack-stage+div::before{animation:none!important}}</style>
 <style>/* Calmer type: normal letter spacing, two weights (500 and 700), closer sizes */
 .tracking-tight{letter-spacing:normal!important}
 #active-title{font-size:20px;font-weight:700}
@@ -576,13 +585,25 @@
 #hero [data-cta]{font-weight:700;font-size:15px}
 #view-all{font-weight:500}
 @media (max-width:768px){#active-title{font-size:18px}}</style>
+<style>/* Front / Back switch: sliding highlight and photo fade */
+.view-toggle{position:absolute;left:50%;transform:translateX(-50%);z-index:10;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:9999px;background:rgba(255,255,255,.9);border:1px solid rgba(0,0,0,.1);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.view-toggle::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:9999px;background:#171717;transition:transform .2s ease}
+.view-toggle[data-view="back"]::before{transform:translateX(100%)}
+.view-toggle button{position:relative;padding:4px 14px;font-size:11px;font-weight:600;color:#525252;transition:color .2s}
+.view-toggle button[aria-pressed="true"]{color:#fff}
+.vt-fade{animation:vt-fade .2s ease}
+@keyframes vt-fade{from{opacity:0}to{opacity:1}}
+@media (max-width:768px){.view-toggle button{min-width:68px;min-height:38px;font-size:13px}.vt-stage{padding-bottom:4.25rem}#qv-visual .vt-photo{padding-bottom:3.25rem}}
+@media (prefers-reduced-motion:reduce){.view-toggle::before,.view-toggle button{transition:none}.vt-fade{animation:none}}</style>
+<style>/* Menu stays at the top, with a thin line under it */
+header#site-header{position:sticky;top:0;background:rgba(245,245,243,.97);border-bottom:1px solid rgba(0,0,0,.08)}
+html{scroll-padding-top:4rem}
+#hero.studio-hero{min-height:calc(100vh - 4rem);min-height:calc(100svh - 4rem)}</style>
 </head>
 <body class="antialiased selection:bg-neutral-900 selection:text-white">
 
-  <!-- Hero Section: Ultra-Minimal Header + Single Hanging Rack + Active Product Info -->
-  <section id="hero" class="studio-hero w-full overflow-hidden loading">
     <!-- Top Navigation Bar -->
-    <header class="w-full h-16 px-5 sm:px-10 flex items-center justify-between relative z-40">
+    <header id="site-header" class="w-full h-16 px-5 sm:px-10 flex items-center justify-between relative z-40">
       <!-- Optical left spacer on desktop -->
       <a href="#hero" class="text-[13px] sm:text-sm font-extrabold tracking-tight whitespace-nowrap md:w-48">The Good Trade</a>
 
@@ -609,6 +630,9 @@
       </div>
     </header>
 
+  <!-- Hero Section: Ultra-Minimal Header + Single Hanging Rack + Active Product Info -->
+  <section id="hero" class="studio-hero w-full overflow-hidden loading">
+
     <!-- Main Hero Body (Tightly framed above the fold) -->
     <div class="flex-1 flex flex-col justify-center py-6">
       <!-- Sub-header -->
@@ -622,7 +646,7 @@
         <button class="rack-arrow right-3" onclick="stepRack(1)" aria-label="Next shirt">&#8250;</button>
         <!-- Single full-width brushed-steel horizontal clothing rod -->
         <div class="clothing-rod"></div>
-        <div class="skeleton" role="status" aria-label="Loading shirts"><i></i><i></i><i></i><i class="tee"></i><i></i><i></i><i></i></div>
+        <div class="skeleton" role="status" aria-label="Loading shirts"><svg class="sk-side" preserveAspectRatio="xMidYMin meet" viewBox="0 0 60 310"><path class="sk-hook" d="M30 46V30c0-5 7-6 7-12a7 7 0 0 0-14 0"/><path d="M30 44C40 48 50 56 50 76L46 292Q46 300 38 300H22Q14 300 14 292L10 76C10 56 20 48 30 44Z"/></svg><svg class="sk-side" preserveAspectRatio="xMidYMin meet" viewBox="0 0 60 310"><path class="sk-hook" d="M30 46V30c0-5 7-6 7-12a7 7 0 0 0-14 0"/><path d="M30 44C40 48 50 56 50 76L46 292Q46 300 38 300H22Q14 300 14 292L10 76C10 56 20 48 30 44Z"/></svg><svg class="sk-side" preserveAspectRatio="xMidYMin meet" viewBox="0 0 60 310"><path class="sk-hook" d="M30 46V30c0-5 7-6 7-12a7 7 0 0 0-14 0"/><path d="M30 44C40 48 50 56 50 76L46 292Q46 300 38 300H22Q14 300 14 292L10 76C10 56 20 48 30 44Z"/></svg><svg class="sk-tee" preserveAspectRatio="xMidYMin meet" viewBox="0 0 240 310"><path class="sk-hook" d="M120 46V30c0-5 7-6 7-12a7 7 0 0 0-14 0"/><path d="M92 48Q120 70 148 48L188 61Q196 64 201 72L230 128Q232 133 227 136L199 150Q194 152 191 147L180 128V292Q180 300 172 300H68Q60 300 60 292V128L49 147Q46 152 41 150L13 136Q8 133 10 128L39 72Q44 64 52 61Z"/></svg><svg class="sk-side" preserveAspectRatio="xMidYMin meet" viewBox="0 0 60 310"><path class="sk-hook" d="M30 46V30c0-5 7-6 7-12a7 7 0 0 0-14 0"/><path d="M30 44C40 48 50 56 50 76L46 292Q46 300 38 300H22Q14 300 14 292L10 76C10 56 20 48 30 44Z"/></svg><svg class="sk-side" preserveAspectRatio="xMidYMin meet" viewBox="0 0 60 310"><path class="sk-hook" d="M30 46V30c0-5 7-6 7-12a7 7 0 0 0-14 0"/><path d="M30 44C40 48 50 56 50 76L46 292Q46 300 38 300H22Q14 300 14 292L10 76C10 56 20 48 30 44Z"/></svg><svg class="sk-side" preserveAspectRatio="xMidYMin meet" viewBox="0 0 60 310"><path class="sk-hook" d="M30 46V30c0-5 7-6 7-12a7 7 0 0 0-14 0"/><path d="M30 44C40 48 50 56 50 76L46 292Q46 300 38 300H22Q14 300 14 292L10 76C10 56 20 48 30 44Z"/></svg></div>
 
         <!-- Centered Interactive Rack Container with explicit min-height so layout never collapses -->
         <div
@@ -679,6 +703,14 @@
   </section>
 
   <!-- Contact Section & Footer -->
+  <section id="faq" class="ux-faq max-w-7xl mx-auto px-5 sm:px-10" aria-label="Questions">
+    <h2>Questions</h2>
+    <details><summary>Is this a pre-order?</summary><p>Yes. Shipping takes 3–5 days, within Luzon only.</p></details>
+    <details><summary>How much is delivery?</summary><p>Free in nearby areas. Rest of Luzon: ₱100 for 1 shirt, ₱180 for 2–3 shirts. For 4 or more, we confirm the fee by message before you pay.</p></details>
+    <details><summary>How do I pay?</summary><p>Full payment by GCash, or cash for pick up and nearby areas only.</p></details>
+    <details><summary>Can I exchange?</summary><p>Yes, for size or defects within 7 days, unused and unwashed. You pay return shipping unless the item is defective.</p></details>
+  </section>
+
   <footer id="contact" class="w-full border-t border-black/[0.07] bg-[#e9e8e4]">
     <div class="max-w-7xl mx-auto px-5 sm:px-10 py-14 grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
       <div>
@@ -690,14 +722,9 @@
         <div class="mt-5 flex flex-col gap-2 text-xs font-medium text-neutral-800">
           <div><span class="text-neutral-500">Phone:</span> <a href="tel:09508867386" class="hover:underline font-semibold">0950-886-7386</a></div>
           <div><span class="text-neutral-500">Email:</span> <a href="mailto:joshuamanio97@gmail.com" class="hover:underline font-semibold">joshuamanio97@gmail.com</a></div>
-          <div><span class="text-neutral-500">Facebook:</span> <a href="https://www.facebook.com/share/1ALoFkHazn/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" class="underline font-semibold">Joshua Manio</a></div>
           <div><span class="text-neutral-500">TGT Page:</span> <a href="https://www.facebook.com/share/1DwM1qqv48/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" class="underline font-semibold">The Good Trade</a></div>
           <div><span class="text-neutral-500">Address:</span> Bulusan, Calumpit, Bulacan</div>
           <div><span class="text-neutral-500">Pick up/Delivery cut off:</span> 9am–5pm</div>
-          <div class="font-bold">FREE DELIVERY IN NEARBY AREAS</div>
-          <div><span class="text-neutral-500">Shipping:</span> Luzon only, 3–5 days</div>
-          <div><span class="text-neutral-500">Payment:</span> GCash, or cash for pick up and nearby areas only</div>
-          <div><span class="text-neutral-500">Exchange:</span> Exchange for size or defects within 7 days, unused and unwashed. You pay return shipping unless the item is defective.</div>
           <div class="pt-1">
             <button onclick="openStoreModal()" class="underline underline-offset-4 hover:text-neutral-950 text-neutral-600">Find a Store</button>
           </div>
@@ -713,7 +740,8 @@
         />
         <textarea
           required
-          rows="3"
+          rows="4"
+          style="min-height:6.5rem;resize:vertical"
           placeholder="How can we help?"
           class="w-full px-4 py-2.5 rounded-xl bg-white border border-black/10 text-xs focus:outline-none focus:border-neutral-900"
         ></textarea>
@@ -723,7 +751,7 @@
         >
           Send Message
         </button>
-        <p class="text-center text-[11px] text-neutral-500">This opens your email app. You can also <a href="https://www.facebook.com/share/1DwM1qqv48/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" class="underline font-semibold">message us on Facebook</a>.</p>
+        <p class="text-center text-xs text-neutral-700">This opens your email app. You can also <a href="https://www.facebook.com/share/1DwM1qqv48/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" class="underline font-semibold">message us on Facebook</a>.</p>
       </form>
     </div>
 
@@ -818,6 +846,7 @@
       </div>
 
       <div id="cart-items" class="flex-1 overflow-y-auto px-6 py-4 space-y-4"></div>
+      <p class="ux-note">Free delivery in nearby areas. Rest of Luzon: ₱100 for 1 shirt, ₱180 for 2–3. <a href="https://www.facebook.com/share/1DwM1qqv48/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" class="underline font-semibold">Message us on Facebook</a></p>
 
       <div class="px-6 py-5 border-t border-black/[0.08] bg-white/60">
         <div class="flex items-center justify-between text-sm mb-4">
@@ -1425,25 +1454,16 @@
             class="group bg-[#f6f5f2] rounded-3xl border border-black/[0.06] overflow-hidden flex flex-col justify-between transition-all duration-300 cursor-pointer"
             onclick="openQuickView(${idx})"
           >
-            <div class="relative bg-[#efeeeb] pt-5 pb-12 flex items-center justify-center overflow-hidden">
+            <div class="vt-stage relative bg-[#efeeeb] pt-5 pb-12 flex items-center justify-center overflow-hidden">
               ${p.tag ? `
                 <span class="absolute top-4 left-4 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider ${p.tagStyle === 'dark' ? 'bg-neutral-900 text-white' : 'bg-white text-neutral-900 border border-black/10'}">
                   ${p.tag}
                 </span>
               ` : ''}
-              <div class="transition-transform duration-500 hover:scale-105">
+              <div class="vt-photo transition-transform duration-500 hover:scale-105">
                 ${quickViewSVG(p, view, 'min(270px, 74vw)')}
               </div>
-              <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-0.5 p-0.5 rounded-full bg-white/90 border border-black/10 shadow-sm z-10" onclick="event.stopPropagation()">
-                <button
-                  onclick="setCatalogView(${idx}, 'front')"
-                  class="px-3 py-1 rounded-full text-[10px] font-semibold transition-colors ${view === 'front' ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:text-neutral-900'}"
-                >Front</button>
-                <button
-                  onclick="setCatalogView(${idx}, 'back')"
-                  class="px-3 py-1 rounded-full text-[10px] font-semibold transition-colors ${view === 'back' ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:text-neutral-900'}"
-                >Back</button>
-              </div>
+              ${viewToggle(p, view, v => `setCatalogView(${idx}, '${v}')`, 'bottom-3')}
             </div>
 
             <div class="p-5 flex items-start justify-between gap-3">
@@ -1466,7 +1486,31 @@
 
     function setCatalogView(idx, view) {
       catalogViews[idx] = view;
-      renderCatalog();
+      const stage = document.getElementById('catalog-grid').children[idx].querySelector('.vt-stage');
+      swapView(stage, products[idx], view, 'min(270px, 74vw)', () => catalogViews[idx] === view);
+    }
+
+    // Front / Back switch, used by both the catalog cards and the popup.
+    // Shirts with no separate back photo get no switch.
+    function viewToggle(p, view, action, position) {
+      if (!p.photo.back || p.photo.back === p.photo.front) return '';
+      const button = (v, label) => `<button type="button" data-v="${v}" aria-pressed="${view === v}" onclick="${action(v)}">${label}</button>`;
+      return `<div class="view-toggle ${position}" data-view="${view}" onclick="event.stopPropagation()">${button('front', 'Front')}${button('back', 'Back')}</div>`;
+    }
+
+    // Moves the black highlight, then fades in the new photo once it has loaded
+    function swapView(stage, p, view, width, stillWanted) {
+      const toggle = stage.querySelector('.view-toggle');
+      toggle.dataset.view = view;
+      toggle.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
+      const img = new Image();
+      img.src = p.photo[view];
+      img.decode().catch(() => {}).then(() => {
+        const holder = stage.querySelector('.vt-photo');
+        if (!stillWanted() || !holder.isConnected) return;
+        holder.innerHTML = quickViewSVG(p, view, width);
+        holder.firstElementChild.classList.add('vt-fade');
+      });
     }
 
     // Quick-View Modal
@@ -1523,25 +1567,18 @@
       const visual = document.getElementById('qv-visual');
 
       visual.innerHTML = `
-        <div class="pb-10">
+        <div class="vt-photo pb-10">
           ${quickViewSVG(p, modalView)}
         </div>
-        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1 p-1 rounded-full bg-white/90 border border-black/10 shadow-sm">
-          <button
-            onclick="setModalView('front')"
-            class="px-3.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${modalView === 'front' ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:text-neutral-900'}"
-          >Front</button>
-          <button
-            onclick="setModalView('back')"
-            class="px-3.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${modalView === 'back' ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:text-neutral-900'}"
-          >Back</button>
-        </div>
+        ${viewToggle(p, modalView, v => `setModalView('${v}')`, 'bottom-4')}
       `;
     }
 
     function setModalView(view) {
       modalView = view;
-      renderQuickViewVisual();
+      const index = modalProductIndex;
+      swapView(document.getElementById('qv-visual'), products[index], view, undefined,
+        () => modalView === view && modalProductIndex === index);
     }
 
     function renderSizeButtons() {
@@ -1983,7 +2020,7 @@
   addEventListener('shirts:ready', keys);
 
   // Highlight the current section in the nav
-  const links = [...document.querySelectorAll('#hero header nav a')];
+  const links = [...document.querySelectorAll('header#site-header nav a')];
   const mark = () => {
     let id = 'hero';
     ['catalog', 'contact'].forEach(x => { if (document.getElementById(x).getBoundingClientRect().top < innerHeight / 2) id = x; });
@@ -2012,7 +2049,8 @@
 (() => {
   // Shirts added by uploading photos to the "shirts" folder on GitHub Pages
   // File name: name-color_price_view.png   (view = front, back or side)
-  if (!location.hostname.endsWith('.github.io')) return;
+  // Elsewhere (such as opening the file on your computer) there is nothing to wait for
+  if (!location.hostname.endsWith('.github.io')) { document.getElementById('hero').classList.remove('loading'); return; }
   const owner = location.hostname.split('.')[0];
   const first = location.pathname.split('/')[1] || '';
   const repo = first && !/\.html?$/i.test(first) ? first : owner + '.github.io';
@@ -2092,6 +2130,20 @@
     return { src: out.toDataURL('image/webp', 0.92), w: out.width, h: out.height };
   }
 
+  // Keep finished photos on this device, so later visits skip the background removal.
+  // The address changes when a photo changes (?v=...), so old copies are not reused.
+  async function savedCutOut(url) {
+    let store;
+    try {
+      store = await caches.open('tgt-cut-v1');
+      const hit = await store.match(url);
+      if (hit) return await hit.json();
+    } catch (e) {}
+    const cut = await cutOut(url);
+    try { await store.put(url, new Response(JSON.stringify(cut))); } catch (e) {}
+    return cut;
+  }
+
   const title = words => words.map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(' ');
 
   async function load() {
@@ -2108,7 +2160,7 @@
     await Promise.all(Object.values(groups).flatMap(group => {
       group.cut = {};
       return Object.entries(group.views).map(async ([view, url]) => {
-        try { group.cut[view] = await cutOut(url); } catch (e) {}
+        try { group.cut[view] = await savedCutOut(url); } catch (e) {}
       });
     }));
 
@@ -2164,7 +2216,7 @@
   // Keep the rack hidden until all shirts are ready, so it never shows only a few
   const reveal = () => document.getElementById('hero').classList.remove('loading');
   addEventListener('DOMContentLoaded', () => load().catch(() => {}).finally(reveal));
-  setTimeout(reveal, 10000);
+  setTimeout(reveal, 45000); // backup only, in case a photo never finishes
 })();
 </script>
 <style>
@@ -2183,6 +2235,7 @@
     <label>Mobile number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required pattern="(\+?63|0)[ \-]?9[0-9 \-]{8,12}" title="Example: 0917 123 4567"></label>
     <label>Address<textarea name="address" rows="2" autocomplete="street-address" required></textarea></label>
     <label>Payment method<select name="payment" required><option value="">Choose one</option><option>GCash</option><option>Cash</option></select></label>
+    <label style="display:flex;gap:.5rem;align-items:center;font-weight:400"><input type="checkbox" id="co-remember"><span>Remember my details on this phone</span></label>
     <label>Note (optional)<textarea name="note" rows="2"></textarea></label>
     <label style="display:flex;gap:.5rem;align-items:flex-start;font-weight:400"><input type="checkbox" required style="margin-top:.15rem"><span>I agree that The Good Trade may use these details to process and deliver my order.</span></label>
     <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px">
@@ -2193,6 +2246,9 @@
   <div id="co-done" hidden>
     <h3 class="text-sm font-bold">Order received</h3>
     <p id="co-result" class="text-xs text-neutral-700 mt-2" style="white-space:pre-line"></p>
+    <p class="text-xs font-semibold" style="margin-top:.75rem">What happens next</p>
+    <ol class="ux-steps"><li>We message you to confirm.</li><li>You pay by GCash, or cash for pick up and nearby areas.</li><li>Shipping takes 3–5 days.</li></ol>
+    <button type="button" id="co-copy" class="ux-outline">Copy order</button>
     <p class="text-xs mt-2"><a href="https://www.facebook.com/share/1DwM1qqv48/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" class="underline font-semibold">Message us on Facebook</a></p>
     <button type="button" class="w-full bg-neutral-900 text-white text-xs font-semibold rounded-full" style="margin-top:1rem;padding:.85rem 0" onclick="document.getElementById('co').close()">Close</button>
   </div>
@@ -2246,6 +2302,146 @@
       clearTimeout(timer); send.disabled = false; send.textContent = label;
     }
   }
+})();
+</script>
+<button type="button" id="ux-top" aria-label="Back to top" hidden>↑</button>
+<style>
+.ux-faq{width:100%;padding-top:0;padding-bottom:2.5rem}
+#catalog{padding-bottom:2.5rem!important}
+.ux-faq h2{font-size:1.25rem;font-weight:700;margin-bottom:.75rem}
+.ux-faq details{border-bottom:1px solid rgba(0,0,0,.1);padding:.75rem 0;font-size:13px}
+.ux-faq summary{cursor:pointer;font-weight:600}
+.ux-faq p{margin-top:.5rem;font-size:13px;color:#525252}
+.ux-note{padding:.5rem 1.5rem;font-size:11px;color:#525252}
+.ux-steps{list-style:decimal;padding-left:1.1rem;font-size:12px;margin-top:.25rem}
+.ux-outline{width:100%;margin-top:.75rem;padding:.7rem 0;border:1px solid #171717;border-radius:9999px;font-size:12px;font-weight:600}
+#ux-top{position:fixed;left:1.25rem;bottom:1.5rem;z-index:40;width:44px;height:44px;border-radius:9999px;background:#171717;color:#fff;font-size:18px}
+#ux-top[hidden]{display:none}
+#qv-sizes.ux-need{outline:2px solid #b91c1c;outline-offset:4px;border-radius:.75rem}
+.vt-stage,#qv-visual{touch-action:pan-y pinch-zoom}
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  // Swipe a shirt photo to switch Front / Back
+  let start = null;
+  const stageOf = e => e.target.closest('.vt-stage, #qv-visual');
+  document.addEventListener('touchstart', e => {
+    start = e.touches.length === 1 && stageOf(e) ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start[0], dy = e.changedTouches[0].clientY - start[1];
+    start = null;
+    const stage = stageOf(e);
+    if (!stage || Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const toggle = stage.querySelector('.view-toggle');
+    if (!toggle) return;
+    e.preventDefault(); // a swipe must not open the popup
+    toggle.querySelector('button[data-v="' + (toggle.dataset.view === 'front' ? 'back' : 'front') + '"]').click();
+  }, { passive: false });
+
+  // Highlight the sizes when none is chosen
+  const addToBag = addToCartFromModal;
+  addToCartFromModal = function () {
+    if (!selectedSize) {
+      $('qv-sizes').classList.add('ux-need');
+      $('qv-sizes').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    addToBag();
+  };
+  $('qv-sizes').addEventListener('click', () => $('qv-sizes').classList.remove('ux-need'));
+  const openShirt = openQuickView;
+  openQuickView = function (index) { $('qv-sizes').classList.remove('ux-need'); openShirt(index); };
+
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); showToast('Copied'); }
+    catch (e) { showToast('Could not copy'); }
+  }
+
+  // Share a direct link to the open shirt
+  const share = Object.assign(document.createElement('button'), { type: 'button', className: 'text-xs font-semibold underline', textContent: 'Share this shirt' });
+  share.style.marginTop = '.5rem';
+  $('qv-desc').after(share);
+  share.addEventListener('click', () => {
+    const p = products[modalProductIndex];
+    const url = location.href.split(/[?#]/)[0] + '?shirt=' + encodeURIComponent(p.id);
+    if (navigator.share) navigator.share({ title: p.name, url }).catch(() => {});
+    else copy(url);
+  });
+  const wanted = new URLSearchParams(location.search).get('shirt');
+  let opened = false;
+  function openShared() {
+    const i = products.findIndex(p => p.id === wanted);
+    if (i < 0 || opened) return;
+    opened = true;
+    $('qv-sizes').classList.remove('ux-need');
+    openQuickView(i);
+  }
+  addEventListener('shirts:ready', openShared);
+  addEventListener('load', openShared);
+
+  // Remember details (only if ticked) and keep the order text for copying
+  const form = $('co-form'), KEY = 'tgt-details', fields = ['name', 'phone', 'address'];
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved) {
+      fields.forEach(f => { form.elements[f].defaultValue = saved[f] || ''; });
+      $('co-remember').defaultChecked = true;
+    }
+  } catch (e) {}
+  let items = '';
+  form.addEventListener('submit', () => {
+    items = cart.map(i => i.qty + ' x ' + i.name + ' (Size ' + i.size + ')').join('\n');
+    const details = Object.fromEntries(fields.map(f => [f, form.elements[f].value]));
+    const keep = $('co-remember').checked;
+    fields.forEach(f => { form.elements[f].defaultValue = keep ? details[f] : ''; });
+    $('co-remember').defaultChecked = keep;
+    try { keep ? localStorage.setItem(KEY, JSON.stringify(details)) : localStorage.removeItem(KEY); } catch (e) {}
+  }, true);
+  $('co-copy').addEventListener('click', async e => {
+    const button = e.currentTarget;
+    try { await navigator.clipboard.writeText(items + '\n\n' + $('co-result').textContent); button.textContent = 'Copied ✓'; }
+    catch (err) { button.textContent = 'Could not copy'; }
+    setTimeout(() => { button.textContent = 'Copy order'; }, 2000);
+  });
+
+  const top = $('ux-top');
+  addEventListener('scroll', () => { top.hidden = scrollY < 600; }, { passive: true });
+  top.addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+})();
+</script>
+<style>/* Loading placeholders for catalog cards and shirt photos */
+body:has(#hero.loading) #catalog-grid>div{position:relative;pointer-events:none}
+body:has(#hero.loading) #catalog-grid>div>*{visibility:hidden}
+body:has(#hero.loading) #catalog-grid>div::before,body:has(#hero.loading) #catalog-grid>div::after{content:"";position:absolute;left:1.25rem;right:1.25rem;animation:pulse-sk 1.4s ease-in-out infinite alternate}
+body:has(#hero.loading) #catalog-grid>div::before{top:1.5rem;bottom:11.5rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 260'%3E%3Cpath fill='%23dddcd8' d='M92 8Q120 30 148 8L188 21Q196 24 201 32L230 88Q232 93 227 96L199 110Q194 112 191 107L180 88V244Q180 252 172 252H68Q60 252 60 244V88L49 107Q46 112 41 110L13 96Q8 93 10 88L39 32Q44 24 52 21Z'/%3E%3C/svg%3E") center/contain no-repeat}
+body:has(#hero.loading) #catalog-grid>div::after{bottom:1.25rem;height:8.5rem;--c:linear-gradient(#e4e3df 0 0);background:var(--c) left 0/70% 14px no-repeat,var(--c) left 26px/45% 12px no-repeat,var(--c) left 48px/55% 12px no-repeat,var(--c) left bottom/100% 40px no-repeat}
+.vt-photo.sk-wait{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 260'%3E%3Cpath fill='%23dddcd8' d='M92 8Q120 30 148 8L188 21Q196 24 201 32L230 88Q232 93 227 96L199 110Q194 112 191 107L180 88V244Q180 252 172 252H68Q60 252 60 244V88L49 107Q46 112 41 110L13 96Q8 93 10 88L39 32Q44 24 52 21Z'/%3E%3C/svg%3E") center top/contain no-repeat;animation:pulse-sk 1.4s ease-in-out infinite alternate}
+.vt-photo.sk-wait svg{opacity:0}
+@media (prefers-reduced-motion:reduce){body:has(#hero.loading) #catalog-grid>div::before,body:has(#hero.loading) #catalog-grid>div::after,.vt-photo.sk-wait{animation:none}}</style>
+<script>
+// Shows a shirt shape until each shirt photo has loaded
+(() => {
+  function watch(holder) {
+    if (holder.dataset.sk) return;
+    holder.dataset.sk = '1';
+    const waiting = [...holder.querySelectorAll('image')].map(el => {
+      const img = new Image();
+      img.src = el.getAttribute('href');
+      return img.complete ? null : new Promise(done => { img.onload = img.onerror = done; });
+    }).filter(Boolean);
+    if (!waiting.length) return;
+    holder.classList.add('sk-wait');
+    Promise.all(waiting).then(() => holder.classList.remove('sk-wait'));
+  }
+  ['catalog-grid', 'qv-visual'].forEach(id => {
+    const box = document.getElementById(id);
+    const scan = () => box.querySelectorAll('.vt-photo').forEach(watch);
+    new MutationObserver(scan).observe(box, { childList: true, subtree: true });
+    scan();
+  });
 })();
 </script>
 </body>
