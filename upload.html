@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Add a shirt | The Good Trade</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f0f0ed;color:#171717;margin:0;padding:16px}
+form{max-width:420px;margin:0 auto;background:#fff;border-radius:16px;padding:20px}
+h1{font-size:20px;margin:0 0 4px}
+p{font-size:13px;color:#525252}
+label{display:block;font-size:13px;font-weight:600;margin-top:12px}
+input{width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border:1px solid #ccc;border-radius:10px;font-size:16px}
+button{width:100%;margin-top:16px;padding:14px;border:0;border-radius:99px;background:#171717;color:#fff;font-weight:700;font-size:15px}
+button:disabled{opacity:.5}
+#msg{font-weight:600;white-space:pre-line}
+</style>
+</head>
+<body>
+<form id="f">
+  <h1>Add a shirt</h1>
+  <p>Shirts added here appear in the catalog.</p>
+  <p>Use a photo with a plain green or magenta background so it is removed automatically.</p>
+  <label>Shirt name<input name="shirt" required placeholder="New Wave"></label>
+  <label>Color<input name="color" required placeholder="Black"></label>
+  <label>Regular price (the website takes 10% off)<input name="price" type="number" min="1" step="1" required placeholder="599"></label>
+  <label>Front photo<input name="front" type="file" accept="image/png,image/jpeg,image/webp" required></label>
+  <label>Back photo (optional)<input name="back" type="file" accept="image/png,image/jpeg,image/webp"></label>
+  <label>Upload key<input name="key" type="password" autocomplete="current-password" required></label>
+  <button id="go">Upload shirt</button>
+  <p id="msg" role="status"></p>
+</form>
+<script>
+const REPO = 'James-29-00/GoodTrade';
+const f = document.getElementById('f'), go = document.getElementById('go'), msg = document.getElementById('msg');
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const base64 = file => new Promise((ok, bad) => {
+  const r = new FileReader();
+  r.onload = () => ok(r.result.split(',')[1]); r.onerror = bad; r.readAsDataURL(file);
+});
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const shirt = slug(f.shirt.value), color = slug(f.color.value), price = Number(f.price.value);
+  if (!shirt || !color || !Number.isInteger(price)) { msg.textContent = 'Use letters or numbers for the name and color, and a whole number for the price.'; return; }
+  const files = ['front', 'back'].map(view => [view, f[view].files[0]]).filter(x => x[1]);
+  if (files.some(x => x[1].size > 8e6)) { msg.textContent = 'Each photo must be smaller than 8 MB.'; return; }
+  go.disabled = true;
+  const done = [];
+  try {
+    for (const [view, file] of files) {
+      msg.textContent = `Uploading ${view} photo…`;
+      const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[file.type];
+      if (!ext) throw new Error('Use a PNG, JPG or WebP photo.');
+      const name = `${shirt}--${color}_${price}_${view}.${ext}`;
+      const res = await fetch(`https://api.github.com/repos/${REPO}/contents/shirts/${name}`, {
+        method: 'PUT',
+        headers: { Authorization: 'Bearer ' + f.key.value.trim(), Accept: 'application/vnd.github+json' },
+        body: JSON.stringify({ message: 'Add ' + name, content: await base64(file) })
+      });
+      if (res.status === 422) throw new Error(name + ' is already uploaded.');
+      if ([401, 403, 404].includes(res.status)) throw new Error('The upload key is wrong or expired.');
+      if (!res.ok) throw new Error('Upload failed. Please try again.');
+      done.push(view);
+    }
+    f.reset();
+    msg.textContent = 'Uploaded. Wait a few minutes, then refresh the website to check the shirt.';
+  } catch (err) {
+    msg.textContent = (done.length ? `The ${done.join(' and ')} photo was uploaded. ` : '') + (err instanceof TypeError ? 'Check your internet connection and try again.' : err.message);
+  } finally {
+    go.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
