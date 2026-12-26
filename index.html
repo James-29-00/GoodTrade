@@ -556,7 +556,17 @@
 <style>/* Bag, search and store windows sit above the rail arrows */ #cart-drawer,#search-overlay,#store-modal{z-index:70} #toast{z-index:80} body:has(#cart-drawer:not(.hidden)) #toast{bottom:230px;width:max-content;max-width:90vw}</style>
 <style>/* Catalog cards fill rows from the left */ #catalog-grid{display:flex;flex-wrap:wrap;justify-content:flex-start} #catalog-grid>div{width:100%} @media (min-width:640px){#catalog-grid>div{width:calc((100% - 2rem) / 2)}} @media (min-width:1024px){#catalog-grid>div{width:calc((100% - 4rem) / 3)}}</style>
 <style>.choose-size{border:1px solid #171717;color:#171717;background:transparent;transition:background-color .2s,color .2s}.choose-size:hover,.choose-size:focus-visible{background:#171717;color:#fff}</style>
-<style>#hero.loading #rack-container,#hero.loading .rack-stage+div{visibility:hidden}</style>
+<style>/* Loading skeleton while the shirt photos are prepared */
+#hero.loading #rack-container,#hero.loading .rack-arrow,#hero.loading .rack-stage+div{visibility:hidden}
+.skeleton{display:none}
+#hero.loading .skeleton{display:flex;position:absolute;left:0;right:0;top:38px;justify-content:center;gap:28px;pointer-events:none;animation:pulse-sk 1.2s ease-in-out infinite alternate}
+.skeleton i{display:block;background:#dddcd8;width:34px;height:270px;border-radius:14px}
+.skeleton i.tee{width:240px;height:290px;border-radius:0;clip-path:polygon(32% 0,68% 0,100% 18%,88% 34%,78% 28%,78% 100%,22% 100%,22% 28%,12% 34%,0 18%)}
+#hero.loading .rack-stage+div{position:relative}
+#hero.loading .rack-stage+div::before{content:"";visibility:visible;position:absolute;left:50%;top:0;width:240px;height:150px;transform:translateX(-50%);animation:pulse-sk 1.2s ease-in-out infinite alternate;background:linear-gradient(#dddcd8 0 0) center 4px/220px 20px no-repeat,linear-gradient(#dddcd8 0 0) center 40px/150px 28px no-repeat,linear-gradient(#dddcd8 0 0) center 92px/220px 48px no-repeat}
+@keyframes pulse-sk{from{opacity:1}to{opacity:.45}}
+@media (max-width:768px){.skeleton i:not(.tee){width:20px}.skeleton i.tee{width:200px}#hero.loading .skeleton{gap:14px}}
+@media (prefers-reduced-motion:reduce){#hero.loading .skeleton,#hero.loading .rack-stage+div::before{animation:none}}</style>
 </head>
 <body class="antialiased selection:bg-neutral-900 selection:text-white">
 
@@ -603,6 +613,7 @@
         <button class="rack-arrow right-3" onclick="stepRack(1)" aria-label="Next shirt">&#8250;</button>
         <!-- Single full-width brushed-steel horizontal clothing rod -->
         <div class="clothing-rod"></div>
+        <div class="skeleton" role="status" aria-label="Loading shirts"><i></i><i></i><i></i><i class="tee"></i><i></i><i></i><i></i></div>
 
         <!-- Centered Interactive Rack Container with explicit min-height so layout never collapses -->
         <div
