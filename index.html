@@ -1080,15 +1080,15 @@ html{scroll-padding-top:4rem}
     // Complete Front Garment SVG with unique gradient IDs & realistic cotton draping
 
     // Trial: one tee photographed on its hanger
-    const TRIAL_TEE = 'images/img07.webp';
+    let TRIAL_TEE = 'images/img07.webp'; // replaced after loading by a copy without the light rim
 
     // The photographed hanger, fitted to the other rack tees: [shirt x, y, w, h, hanger x, y, w, h]
     const REAL_HANGER = 'images/img08.webp';
     const HANGER_FIT = {"tgt-est2024-lavender": [23.6, 65.83, 192.0, 210.66, 23.6, 26.4, 192.0, 56.44], "thegoodtrade-triple-good-white": [23.6, 65.83, 192.0, 210.33, 23.6, 26.4, 192.0, 56.44], "tgt-est2024-khaki": [23.6, 65.83, 192.0, 232.19, 23.6, 26.4, 192.0, 56.44], "tgt-future-black": [23.6, 65.83, 192.0, 212.84, 23.6, 26.4, 192.0, 56.44], "tgt-smoke-black": [23.6, 65.83, 192.0, 241.37, 23.6, 26.4, 192.0, 56.44], "tgt-better-together": [23.6, 65.83, 192.0, 218.34, 23.6, 26.4, 192.0, 56.44]};
 
-    // The whole hanger from the Est. 2024 front photo, drawn over every other front photo (filled after loading)
-    let FRONT_HANGER = '';
-    const frontHangerSVG = () => `<image href="${FRONT_HANGER}" x="23.6" y="26.4" width="192" height="252.5" style="pointer-events:none" />`;
+    // Hanger drawn over each front photo, with its arms tucked under that shirt's collar (filled after loading)
+    const FRONT_HANGER = {};
+    const frontHangerSVG = src => `<image href="${FRONT_HANGER[src]}" x="23.6" y="26.4" width="192" height="72" preserveAspectRatio="none" style="pointer-events:none" />`;
 
     function photoGarmentSVG(p, s, view, onRail) {
       const fit = onRail && HANGER_FIT[p.id];
@@ -1097,7 +1097,7 @@ html{scroll-padding-top:4rem}
         <svg viewBox="0 0 240 300" width="${s}" height="${Math.round(s * 1.25)}" class="overflow-visible">
           ${trial || fit ? '' : hangerSVG(240, onRail)}
           <g class="garment-body">
-            ${fit ? `${view === 'front' && FRONT_HANGER ? '' : `<image href="${REAL_HANGER}" x="${fit[4]}" y="${fit[5]}" width="${fit[6]}" height="${fit[7]}" />`}<image href="${p.photo[view]}" x="${fit[0]}" y="${fit[1]}" width="${fit[2]}" height="${fit[3]}" />${view === 'front' && FRONT_HANGER ? frontHangerSVG() : ''}` : trial ? `<image href="${TRIAL_TEE}" x="23.6" y="26.4" width="192.0" height="252.5" />` : `<image href="${p.photo[view]}" x="14" y="${onRail ? 55 : 60}" width="212" height="210" preserveAspectRatio="xMidYMin meet" style="filter: drop-shadow(0 6px 6px rgba(0,0,0,.22))" />`}
+            ${fit ? `${view === 'front' && FRONT_HANGER[p.photo[view]] ? '' : `<image href="${REAL_HANGER}" x="${fit[4]}" y="${fit[5]}" width="${fit[6]}" height="${fit[7]}" />`}<image href="${p.photo[view]}" x="${fit[0]}" y="${fit[1]}" width="${fit[2]}" height="${fit[3]}" />${view === 'front' && FRONT_HANGER[p.photo[view]] ? frontHangerSVG(p.photo[view]) : ''}` : trial ? `<image href="${TRIAL_TEE}" x="23.6" y="26.4" width="192.0" height="252.5" />` : `<image href="${p.photo[view]}" x="14" y="${onRail ? 55 : 60}" width="212" height="210" preserveAspectRatio="xMidYMin meet" style="filter: drop-shadow(0 6px 6px rgba(0,0,0,.22))" />`}
           </g>
         </svg>
       `;
@@ -1562,7 +1562,7 @@ html{scroll-padding-top:4rem}
       const onHanger = view === 'front' && p.id === 'tgt-est2024-black' && !HANGER_FIT[p.id];
       const art = onHanger
         ? `<image href="${TRIAL_TEE}" x="23.6" y="26.4" width="192" height="252.5" />`
-        : `${view === 'front' && FRONT_HANGER ? '' : `<image href="${REAL_HANGER}" x="23.6" y="26.4" width="192" height="56.44" style="pointer-events:none" />`}<image href="${p.photo[view]}" x="23.6" y="65.83" width="192" height="222" preserveAspectRatio="xMidYMin meet" />${view === 'front' && FRONT_HANGER ? frontHangerSVG() : ''}`;
+        : `${view === 'front' && FRONT_HANGER[p.photo[view]] ? '' : `<image href="${REAL_HANGER}" x="23.6" y="26.4" width="192" height="56.44" style="pointer-events:none" />`}<image href="${p.photo[view]}" x="23.6" y="${HANGER_FIT[p.id] ? HANGER_FIT[p.id][1] : 65.83}" width="192" height="222" preserveAspectRatio="xMidYMin meet" />${view === 'front' && FRONT_HANGER[p.photo[view]] ? frontHangerSVG(p.photo[view]) : ''}`;
       return `<svg viewBox="16 22 208 268" class="overflow-visible" style="width:${width};height:auto">${art}</svg>`;
     }
 
@@ -2148,21 +2148,98 @@ html{scroll-padding-top:4rem}
     return cut;
   }
 
-  // Lift just the hanger (hook and both whole arms) out of the Est. 2024 front photo
-  async function hangerOnly() {
+  // Draw the hanger for one front photo: whole wooden arms that go under the collar, with no gap or light rim
+  async function hangerFor(src) {
+    const open = async u => { const i = new Image(); i.src = u; await i.decode(); return i; };
+    const [shirt, hanger] = await Promise.all([open(src), open(REAL_HANGER)]);
+    const S = 5, W = 192 * S, H = 72 * S;
+    const canvas = () => {
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      return [c, c.getContext('2d', { willReadFrequently: true })];
+    };
+    const sg = canvas()[1];
+    const place = top => {
+      sg.clearRect(0, 0, W, H);
+      sg.drawImage(shirt, 0, top * S, W, W * shirt.naturalHeight / shirt.naturalWidth);
+      return sg.getImageData(0, 0, W, H).data;
+    };
+    // Top of the shirt in one column
+    const topAt = (s, x) => { let y = 0; while (y < H - 1 && s[(y * W + x) * 4 + 3] <= 128) y++; return y; };
+    const flat = place(39.43);
+    // Top of the plain hanger in one column, to know where each collar corner should meet its arm
+    const hg = canvas()[1];
+    hg.drawImage(hanger, 0, 0, W, 56.44 * S);
+    const h = hg.getImageData(0, 0, W, H).data;
+    const lifts = [-1, 1].map(side => {
+      let low = H, at = 0;
+      for (let u = 0; u <= 28; u += 0.2) {
+        const x = Math.round((side < 0 ? 86 - u : 106 + u) * S), y = topAt(flat, x);
+        if (y < low) { low = y; at = x; }
+      }
+      return (low - topAt(h, at)) / S + 0.3;
+    });
+    // Raise the shirt so each arm slides into the collar with no gap above it
+    const lift = Math.max(0, Math.min(5, (lifts[0] + lifts[1]) / 2));
+    const s = place(39.43 - lift);
+    const [out, g] = canvas();
+    g.drawImage(hanger, 0, 0, W, 56.44 * S);
+    // Smooth outline of hook and wood (photo pixels, 711 wide); the arms run long so they reach any collar
+    g.globalCompositeOperation = 'destination-in';
+    g.setTransform(W / 711, 0, 0, W / 711, 0, 0);
+    g.fill(new Path2D('M236 160 L265.5 143 L275 139.5 L282.5 134 L290 127.5 L297.5 118 L305 109 L312.5 99 L322.5 90 L332.5 84.5 L345 81 L356 80 L367.5 81 L380 85 L392.5 92 L402.5 102.5 L412.5 116 L422.5 127.5 L432.5 137.5 L441.5 144.5 L470 160 L458 182 L424 160 L412.5 154 L356 123.8 L295 154 L282.5 160 L248 182 Z M340 0 H375 V81.500 H340 Z'));
+    const art = g.getImageData(0, 0, W, H), d = art.data;
+
+    for (const side of [-1, 1]) {
+      // Top corner of the collar: the highest point of the shirt on this side
+      let cx = 0, cy = H;
+      for (let u = 0; u <= 28; u += 0.2) {
+        const x = Math.round((side < 0 ? 86 - u : 106 + u) * S);
+        const y = topAt(s, x);
+        if (y < cy - 2) { cy = y; cx = x; } else if (y <= cy + 2) cx = x;
+      }
+      // The inner edge of the collar band starts at that corner and slopes inward
+      const best = { off: 0.2, slope: 0.3 };
+      // Hide the arm outward of that edge, so it goes under the collar band
+      for (let y = 0; y < H; y++) for (let x = side < 0 ? 0 : W / 2; x < (side < 0 ? W / 2 : W); x++) {
+        const edge = cx - side * (best.off * S + best.slope * (y - cy));
+        const beyond = (x - edge) * side;          // above 0 = outward of the band's inner edge
+        const past = (x - cx) * side;              // above 0 = outward of the collar corner
+        const i = (y * W + x) * 4 + 3;
+        const onShirt = s[i] > 8 ? Math.max(0, Math.min(1, beyond + 0.5)) : 0;
+        if (y > cy - 14 * S) d[i] *= 1 - Math.max(onShirt, Math.max(0, Math.min(1, past + 0.5)));
+      }
+    }
+    g.putImageData(art, 0, 0);
+    return { src: out.toDataURL('image/png'), lift };
+  }
+
+  // The Est. 2024 front photo has its hanger built in: darken the light rim around the two arm ends
+  async function cleanRim() {
     const img = new Image();
     img.src = TRIAL_TEE;
     await img.decode();
     const c = document.createElement('canvas');
     c.width = img.naturalWidth; c.height = img.naturalHeight;
-    const g = c.getContext('2d');
+    const g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(img, 0, 0);
-    // Cut along a smooth outline of the wood and hook, so the edges have no rough bits (photo pixels, 711 wide)
-    const outline = new Path2D('M265.5 144 L275 139.5 L282.5 134 L290 127.5 L297.5 118 L305 109 L312.5 99 L322.5 90 L332.5 84.5 L345 81 L356 80 L367.5 81 L380 85 L392.5 92 L402.5 102.5 L412.5 116 L422.5 127.5 L432.5 137.5 L441.5 144.5 Q443 146 442.5 149 L437 163 Q436 165.5 433.5 164.8 L424 160 L412.5 154 L356 123.8 L295 154 L282.5 160 L270 165 Q267.500 166 266.5 163.500 L264 152 L263.800 147 Q263.800 145 265.5 144 Z M340 0 H375 V81.500 H340 Z');
     const k = c.width / 711;
-    g.globalCompositeOperation = 'destination-in';
+    const wood = new Path2D('M265.5 144 L290 127.5 L322.5 90 L356 80 L392.5 92 L422.5 127.5 L441.5 144.5 L436.5 161 L433 162 L412.5 151.5 L356 123.8 L295 151.5 L270 162.5 L267 161 Z');
+    const ring = new Path2D('M265 147 L265 160 L267.5 165 L271 165.5 L286 159 M442.5 147 L438 161 L435 165 L432 165 L418 158');
+    g.lineWidth = 9;
+    g.lineCap = 'butt';
+    const data = g.getImageData(0, 0, c.width, c.height), d = data.data;
+    for (let y = Math.round(138 * k); y < 178 * k; y++) for (let x = Math.round(250 * k); x < 460 * k; x++) {
+      const i = (y * c.width + x) * 4;
+      if (!g.isPointInStroke(ring, x / k, y / k) || g.isPointInPath(wood, x / k, y / k)) continue;
+      if ((d[i] + d[i + 1] + d[i + 2]) / 3 > 40) d[i] = d[i + 1] = d[i + 2] = 30;
+    }
+    g.putImageData(data, 0, 0);
+    // Anything still see-through in the ring gets shirt black behind it
+    g.globalCompositeOperation = 'destination-over';
+    g.strokeStyle = 'rgb(30,30,30)';
     g.setTransform(k, 0, 0, k, 0, 0);
-    g.fill(outline);
+    g.stroke(ring);
     return c.toDataURL('image/png');
   }
 
@@ -2222,7 +2299,17 @@ html{scroll-padding-top:4rem}
       changed = true;
     }
     if (!changed) return;
-    try { FRONT_HANGER = await hangerOnly(); } catch (e) {}
+    try { TRIAL_TEE = await cleanRim(); } catch (e) {}
+    await Promise.all(products.map(async p => {
+      const src = p.photo.front;
+      // The first Est. 2024 front photo already shows its own hanger
+      if (!src || (p.id === 'tgt-est2024-black' && !HANGER_FIT[p.id])) return;
+      try {
+        const made = await hangerFor(src);
+        FRONT_HANGER[src] = made.src;
+        if (HANGER_FIT[p.id]) HANGER_FIT[p.id] = HANGER_FIT[p.id].map((v, i) => i === 1 ? +(65.83 - made.lift).toFixed(2) : v);
+      } catch (e) {}
+    }));
     const rank = p => ORDER.includes(p.id) ? ORDER.indexOf(p.id) : ORDER.length;
     products.sort((a, b) => rank(a) - rank(b));
     document.querySelector('#catalog h2').textContent = `Full Collection — ${products.length} Designs`;
