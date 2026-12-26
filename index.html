@@ -1555,7 +1555,7 @@ html{scroll-padding-top:4rem}
 
     // Popup photo: same wooden hanger as the rail, drawn larger
     function quickViewSVG(p, view, width = 'min(340px, 70vw, 40vh)') {
-      const onHanger = view === 'front' && p.id === 'tgt-est2024-black';
+      const onHanger = view === 'front' && p.id === 'tgt-est2024-black' && !HANGER_FIT[p.id];
       const art = onHanger
         ? `<image href="${TRIAL_TEE}" x="23.6" y="26.4" width="192" height="252.5" />`
         : `<image href="${REAL_HANGER}" x="23.6" y="26.4" width="192" height="56.44" style="pointer-events:none" /><image href="${p.photo[view]}" x="23.6" y="65.83" width="192" height="222" preserveAspectRatio="xMidYMin meet" />`;
