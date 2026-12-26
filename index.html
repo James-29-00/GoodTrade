@@ -599,6 +599,14 @@
 header#site-header{position:sticky;top:0;background:rgba(245,245,243,.97);border-bottom:1px solid rgba(0,0,0,.08)}
 html{scroll-padding-top:4rem}
 #hero.studio-hero{min-height:calc(100vh - 4rem);min-height:calc(100svh - 4rem)}</style>
+<style>/* Hooks sit over the rod: the front tip goes behind it, side hooks curl over the top */
+.rack-item .view-front::before{content:"";position:absolute;pointer-events:none;z-index:5}
+.rack-item.active .view-front::before{left:calc(50% - 10px);top:27.8px;width:6.5px;height:9.1px;background:linear-gradient(180deg,#f2f2f4 0%,#c8c9cd 28%,#9a9ca2 55%,#d8d9dd 82%,#7f8187 100%)}
+@media (max-width:768px){.rack-item.active .view-front::before{top:28.7px}}
+.rack-item.inactive .l-side::before{content:"";position:absolute;pointer-events:none;left:calc(50% - 7.1px);top:26px;width:8.7px;height:20px;background:url(data:image/png;base64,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) 0 0/8.7px 24px no-repeat}
+.rack-item.inactive .rack-cut[src*="img09"],.rack-item.inactive .rack-cut[src*="img12"]{margin-top:-5px;clip-path:inset(22px -20px -20px -20px)}
+.rack-item.inactive .rack-cut[src*="img10"],.rack-item.inactive .rack-cut[src*="img11"]{margin-top:-14px;clip-path:inset(31px -20px -20px -20px)}
+</style>
 </head>
 <body class="antialiased selection:bg-neutral-900 selection:text-white">
 
@@ -1088,11 +1096,13 @@ html{scroll-padding-top:4rem}
 
     // Hanger drawn over each front photo, with its arms tucked under that shirt's collar (filled after loading)
     const FRONT_HANGER = {};
+    const OWN_HANGER = new Set(); // uploaded photos that already show a hanger
     const frontHangerSVG = src => `<image href="${FRONT_HANGER[src]}" x="23.6" y="26.4" width="192" height="72" preserveAspectRatio="none" style="pointer-events:none" />`;
 
     function photoGarmentSVG(p, s, view, onRail) {
       const fit = onRail && HANGER_FIT[p.id];
       const trial = onRail && p.id === 'tgt-est2024-black';
+      if (OWN_HANGER.has(p.photo[view])) return `<svg viewBox="0 0 240 300" width="${s}" height="${Math.round(s * 1.25)}" class="overflow-visible"><g class="garment-body"><image href="${p.photo[view]}" x="23.6" y="26.4" width="192" height="252.5" preserveAspectRatio="xMidYMin meet" /></g></svg>`;
       return `
         <svg viewBox="0 0 240 300" width="${s}" height="${Math.round(s * 1.25)}" class="overflow-visible">
           ${trial || fit ? '' : hangerSVG(240, onRail)}
@@ -1560,7 +1570,9 @@ html{scroll-padding-top:4rem}
     // Popup photo: same wooden hanger as the rail, drawn larger
     function quickViewSVG(p, view, width = 'min(340px, 70vw, 40vh)') {
       const onHanger = view === 'front' && p.id === 'tgt-est2024-black' && !HANGER_FIT[p.id];
-      const art = onHanger
+      const art = OWN_HANGER.has(p.photo[view])
+        ? `<image href="${p.photo[view]}" x="23.6" y="26.4" width="192" height="252.5" preserveAspectRatio="xMidYMin meet" />`
+        : onHanger
         ? `<image href="${TRIAL_TEE}" x="23.6" y="26.4" width="192" height="252.5" />`
         : `${view === 'front' && FRONT_HANGER[p.photo[view]] ? '' : `<image href="${REAL_HANGER}" x="23.6" y="26.4" width="192" height="56.44" style="pointer-events:none" />`}<image href="${p.photo[view]}" x="23.6" y="${HANGER_FIT[p.id] ? HANGER_FIT[p.id][1] : 65.83}" width="192" height="222" preserveAspectRatio="xMidYMin meet" />${view === 'front' && FRONT_HANGER[p.photo[view]] ? frontHangerSVG(p.photo[view]) : ''}`;
       return `<svg viewBox="16 22 208 268" class="overflow-visible" style="width:${width};height:auto">${art}</svg>`;
@@ -2099,6 +2111,8 @@ html{scroll-padding-top:4rem}
       const visit = p => { if (!bg[p] && excess(p * 4) > 100) { bg[p] = 1; stack.push(p); } };
       for (let x = 0; x < w; x++) { visit(x); visit((h - 1) * w + x); }
       for (let y = 0; y < h; y++) { visit(y * w); visit(y * w + w - 1); }
+      // Also clear green trapped inside the shape, like between the hanger and the collar
+      for (let p = 0; p < w * h; p++) if (excess(p * 4) > 150) visit(p);
       while (stack.length) {
         const p = stack.pop(), x = p % w;
         if (x > 0) visit(p - 1);
@@ -2139,7 +2153,7 @@ html{scroll-padding-top:4rem}
   async function savedCutOut(url) {
     let store;
     try {
-      store = await caches.open('tgt-cut-v1');
+      store = await caches.open('tgt-cut-v2');
       const hit = await store.match(url);
       if (hit) return await hit.json();
     } catch (e) {}
@@ -2293,6 +2307,8 @@ html{scroll-padding-top:4rem}
         HANGER_FIT[p.id] = [23.6, 65.83, 192, +(192 * cut.front.h / cut.front.w).toFixed(2), 23.6, 26.4, 192, 56.44];
       }
       if (cut.back) p.photo.back = cut.back.src;
+      if (cut.front) OWN_HANGER.add(cut.front.src);
+      if (cut.back) OWN_HANGER.add(cut.back.src);
       if (cut.side) p.side = cut.side;
       // No side photo yet: hang it sideways using the current photo closest in color
       else if (p.id.startsWith('shirt-')) p.sideAs = ({ white: 'thegoodtrade-triple-good-white', lavender: 'tgt-est2024-lavender', khaki: 'tgt-est2024-khaki' })[slug.split('-').pop()] || 'tgt-smoke-black';
@@ -2303,7 +2319,7 @@ html{scroll-padding-top:4rem}
     await Promise.all(products.map(async p => {
       const src = p.photo.front;
       // The first Est. 2024 front photo already shows its own hanger
-      if (!src || (p.id === 'tgt-est2024-black' && !HANGER_FIT[p.id])) return;
+      if (!src || OWN_HANGER.has(src) || (p.id === 'tgt-est2024-black' && !HANGER_FIT[p.id])) return;
       try {
         const made = await hangerFor(src);
         FRONT_HANGER[src] = made.src;
