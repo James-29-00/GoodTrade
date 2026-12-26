@@ -567,6 +567,15 @@
 @keyframes pulse-sk{from{opacity:1}to{opacity:.45}}
 @media (max-width:768px){.skeleton i:not(.tee){width:20px}.skeleton i.tee{width:200px}#hero.loading .skeleton{gap:14px}}
 @media (prefers-reduced-motion:reduce){#hero.loading .skeleton,#hero.loading .rack-stage+div::before{animation:none}}</style>
+<style>/* Calmer type: normal letter spacing, two weights (500 and 700), closer sizes */
+.tracking-tight{letter-spacing:normal!important}
+#active-title{font-size:20px;font-weight:700}
+#active-price{font-size:24px;font-weight:700}
+#active-compare{font-size:15px;font-weight:500}
+#hero p:has(> #active-price)>span:last-child{font-size:13px;font-weight:500}
+#hero [data-cta]{font-weight:700;font-size:15px}
+#view-all{font-weight:500}
+@media (max-width:768px){#active-title{font-size:18px}}</style>
 </head>
 <body class="antialiased selection:bg-neutral-900 selection:text-white">
 
