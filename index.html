@@ -1059,7 +1059,7 @@ html{scroll-padding-top:4rem}
     function pickRail() {
       const picks = HOME_PICKS.map(id => products.find(p => p.id === id)).filter(Boolean);
       // Shirts from upload.html have "--" in their file name and stay in the catalog only.
-      const home = products.filter(p => !p.id.includes('--'));
+      const home = products.filter(p => p.home ?? !p.id.includes('--'));
       const added = home.filter(p => !ORDER.includes(p.id));
       return [...new Set([...picks, ...added, ...home])].slice(0, HOME_MAX);
     }
@@ -1618,7 +1618,9 @@ html{scroll-padding-top:4rem}
 
     function renderSizeButtons() {
       const sizes = ['S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
-      document.getElementById('qv-sizes').innerHTML = sizes.map(s => `
+      const sold = products[modalProductIndex].soldOut || [];
+      document.getElementById('qv-sizes').innerHTML = sizes.map(s => sold.includes(s) ? `
+        <button disabled class="py-2.5 rounded-xl text-xs font-bold border border-black/10" style="opacity:.4;text-decoration:line-through" aria-label="${s}, sold out">${s}</button>` : `
         <button
           onclick="selectedSize = '${s}'; renderSizeButtons();"
           class="py-2.5 rounded-xl text-xs font-bold border transition-all ${selectedSize === s ? 'bg-neutral-900 text-white border-neutral-900' : 'bg-white text-neutral-700 border-black/10 hover:border-neutral-400'}"
@@ -1636,6 +1638,7 @@ html{scroll-padding-top:4rem}
     function addToCartFromModal() {
       if (!selectedSize) { showToast('Please choose a size first'); return; }
       const p = products[modalProductIndex];
+      if ((p.soldOut || []).includes(selectedSize)) { showToast('That size is sold out'); return; }
       const existing = cart.find(item => item.id === p.id && item.size === selectedSize);
       if (existing) {
         existing.qty += 1;
@@ -2315,7 +2318,17 @@ html{scroll-padding-top:4rem}
       });
     }));
 
+    // The two first shirts: unchanged photos keep the built-in pictures; no files means deleted
+    const ORIGINAL = ['8259bef9', '258d1e42', '83829c20', 'f2bb66eb'];
+    Object.values(groups).forEach(g => Object.keys(g.cut).forEach(view => {
+      if (ORIGINAL.includes(g.views[view].split('?v=')[1])) delete g.cut[view];
+    }));
+
     let changed = false;
+    if (Object.keys(groups).length) ['est-2024-black', 'the-future-black'].forEach(slug => {
+      const i = products.findIndex(x => x.id === KNOWN[slug]);
+      if (!groups[slug] && i >= 0) { products.splice(i, 1); changed = true; }
+    });
     for (const slug of Object.keys(groups).sort()) {
       const { price, cut } = groups[slug];
       let p = products.find(x => x.id === (KNOWN[slug] || 'shirt-' + slug));
@@ -2339,7 +2352,7 @@ html{scroll-padding-top:4rem}
         };
         products.push(p);
       }
-      if (!['tgt-est2024-black', 'tgt-future-black'].includes(p.id)) { p.price = Math.round(price * 90) / 100; p.comparePrice = price; }
+      { p.price = Math.round(price * 90) / 100; p.comparePrice = price; }
       if (cut.front) {
         p.photo.front = cut.front.src;
         HANGER_FIT[p.id] = [23.6, 65.83, 192, +(192 * cut.front.h / cut.front.w).toFixed(2), 23.6, 26.4, 192, 56.44];
@@ -2353,6 +2366,20 @@ html{scroll-padding-top:4rem}
       else if (p.id.startsWith('shirt-')) p.sideAs = ({ white: 'thegoodtrade-triple-good-white', lavender: 'tgt-est2024-lavender', khaki: 'tgt-est2024-khaki' })[slug.split('-').pop()] || 'tgt-smoke-black';
       changed = true;
     }
+    // Names, sold-out sizes and home page choices saved by upload.html
+    try {
+      const file = (await listFiles()).find(f => f.name === 'settings.json');
+      const settings = file ? await (await fetch('shirts/settings.json?v=' + file.sha.slice(0, 8))).json() : {};
+      for (const [slug, set] of Object.entries(settings)) {
+        const p = products.find(x => x.id === (KNOWN[slug] || 'shirt-' + slug));
+        if (!p) continue;
+        if (set.name) p.name = set.name;
+        if (typeof set.home === 'boolean') p.home = set.home;
+        p.soldOut = set.soldOut || [];
+        if (p.soldOut.length === 6) p.tag = 'SOLD OUT';
+        changed = true;
+      }
+    } catch (e) {}
     const blackSide = groups.black?.cut.side;
     if (blackSide) products.filter(p => !p.side && /black|better-together/.test(p.id)).forEach(p => { p.side = blackSide; changed = true; });
     if (!changed) return;
@@ -2434,6 +2461,8 @@ html{scroll-padding-top:4rem}
   const total = () => peso(cart.reduce((sum, i) => sum + i.price * i.qty, 0));
   checkout = function () {
     if (!cart.length) { showToast('Your bag is empty'); return; }
+    const gone = cart.find(i => (products.find(p => p.id === i.id)?.soldOut || []).includes(i.size));
+    if (gone) { showToast(`${gone.name} (${gone.size}) is sold out. Please remove it.`); return; }
     const summary = document.getElementById('co-summary');
     summary.replaceChildren(...[...lines(), `Subtotal: ${total()} (delivery fee not included)`].map(t => Object.assign(document.createElement('p'), { textContent: t })));
     summary.lastChild.style.fontWeight = '700';

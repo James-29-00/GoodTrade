@@ -18,11 +18,18 @@ button:disabled{opacity:.5}
 button.plain{background:#fff;color:#171717;border:1px solid #171717;margin-top:8px;padding:10px}
 button.danger{color:#b91c1c;border-color:#b91c1c}
 .row{display:flex;gap:12px;align-items:center}
-.row img{width:72px;height:72px;object-fit:contain;background:#e5e5e2;border-radius:10px}
+.row canvas{flex:none;width:72px;height:72px;background:#e5e5e2;border-radius:10px}
 .two{display:flex;gap:8px}
+.sizes{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}
+label.check{display:flex;gap:6px;align-items:center;font-weight:400;margin-top:8px}
+.check input{width:20px;height:20px;margin:0}
 #msg{position:sticky;top:8px;font-weight:600;white-space:pre-line;background:#171717;color:#fff;border-radius:12px;padding:12px}
 #msg:empty{display:none}
 [hidden]{display:none}
+dialog{border:0;border-radius:16px;padding:20px;width:min(320px,86vw);text-align:center}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{font-size:18px}
+button.red{background:#b91c1c}
 </style>
 </head>
 <body>
@@ -42,19 +49,26 @@ button.danger{color:#b91c1c;border-color:#b91c1c}
   <label>Regular price (the website takes 10% off)<input name="price" type="number" min="1" step="1" required placeholder="599"></label>
   <label>Front photo<input name="front" type="file" accept="image/png,image/jpeg,image/webp" required></label>
   <label>Back photo (optional)<input name="back" type="file" accept="image/png,image/jpeg,image/webp"></label>
+  <label>Side photo (optional)<input name="side" type="file" accept="image/png,image/jpeg,image/webp"></label>
   <button>Upload shirt</button>
 </form>
 <h2>Your shirts</h2>
 <div id="list"></div>
 </div>
 </main>
+<dialog id="ask" aria-labelledby="ask-title">
+  <h2 id="ask-title">Delete this shirt?</h2>
+  <p id="ask-text"></p>
+  <button type="button" id="yes" class="red">Yes, delete</button>
+  <button type="button" id="no" class="plain">Cancel</button>
+</dialog>
 <script>
 const REPO = 'James-29-00/GoodTrade', BRANCH = 'main';
 const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
-// Written into index.html, so they are shown here but cannot be changed here
-const BUILT_IN = [['The Good Trade Est. 2024 Tee — Black', 'images/img01.webp'], ['The Future Tee — Black', 'images/img03.webp']];
+const NAMES = { 'est-2024-black': 'The Good Trade Est. 2024 Tee — Black', 'the-future-black': 'The Future Tee — Black' };
+const SIZES = ['S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
 const $ = id => document.getElementById(id), f = $('f'), msg = $('msg');
-let shirts = {}, busy = false;
+let shirts = {}, settings = {}, busy = false;
 const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const title = s => s.split('-').filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -74,8 +88,16 @@ async function api(path, method = 'GET', body) {
   return res.json();
 }
 
+async function readSettings(files) {
+  const file = files.find(x => x.name === 'settings.json');
+  if (!file) return {};
+  const blob = await api('git/blobs/' + file.sha);
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(blob.content.replace(/\s/g, '')), c => c.charCodeAt(0))));
+}
+
 async function load() {
   const files = await api('contents/shirts?ref=' + BRANCH);
+  settings = await readSettings(files);
   shirts = {};
   for (const file of files) {
     const m = file.name.match(/^([a-z0-9-]+)_(\d+)_(front|back|side)\.(png|jpe?g|webp)$/i);
@@ -87,27 +109,64 @@ async function load() {
   $('app').hidden = false;
 }
 
+// Small picture with the green or magenta background removed, like on the shop
+function thumb(src) {
+  const c = el('canvas', { width: 144, height: 144 }), g = c.getContext('2d', { willReadFrequently: true });
+  const note = text => { g.clearRect(0, 0, 144, 144); g.fillStyle = '#525252'; g.font = '20px system-ui'; g.textAlign = 'center'; g.fillText(text, 72, 78); };
+  note(src ? 'Loading…' : 'No photo');
+  if (!src) return c;
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onerror = () => note('No preview');
+  img.onload = () => {
+    const k = 144 / Math.max(img.width, img.height), w = img.width * k, h = img.height * k;
+    g.clearRect(0, 0, 144, 144);
+    g.drawImage(img, (144 - w) / 2, (144 - h) / 2, w, h);
+    const data = g.getImageData(0, 0, 144, 144), d = data.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 1] - Math.max(d[i], d[i + 2]) > 80 || Math.min(d[i], d[i + 2]) - d[i + 1] > 80) d[i + 3] = 0;
+    }
+    g.putImageData(data, 0, 0);
+  };
+  img.src = src;
+  return c;
+}
+
 function draw() {
-  const picture = (src, name, note) => el('div', { className: 'row' }, el('img', { src, alt: '' }), el('div', {}, el('h2', { textContent: name }), el('p', { textContent: note })));
-  const cards = BUILT_IN.map(([name, src]) => el('section', {}, picture(src, name, 'Built into the website. Cannot be changed here.')));
+  const picture = (src, name, note) => el('div', { className: 'row' }, thumb(src), el('div', {}, el('h2', { textContent: name }), el('p', { textContent: note })));
+  const cards = [];
   for (const [key, s] of Object.entries(shirts).sort()) {
     const front = s.files.find(x => x.view === 'front');
     // A lone side photo (black, white) is shared by several shirts, so it is not listed
     if (s.files.every(x => x.view === 'side')) continue;
-    const name = title(key);
+    const set = settings[key] || {};
+    const name = set.name || NAMES[key] || title(key);
     const src = front ? `https://raw.githubusercontent.com/${REPO}/${BRANCH}/shirts/${front.name}?v=${front.sha.slice(0, 8)}` : '';
     const price = el('input', { type: 'number', min: 1, step: 1, value: s.price });
     const photo = () => el('input', { type: 'file', accept: Object.keys(EXT).join() });
-    const newFront = photo(), newBack = photo();
+    const newFront = photo(), newBack = photo(), newSide = photo();
+    const newName = el('input', { value: name, maxLength: 80 });
+    const tick = (text, checked) => { const box = el('input', { type: 'checkbox', checked }); return [box, el('label', { className: 'check' }, box, text)]; };
+    const sizes = SIZES.map(size => [size, ...tick(size, (set.soldOut || []).includes(size))]);
+    const [home, homeLabel] = tick('Show on the home page rail (7 shirts at most)', set.home ?? !key.includes('--'));
     const edit = el('div', { hidden: true },
+      el('label', {}, 'Name', newName),
+      el('label', { textContent: 'Tick the sizes that are sold out' }),
+      el('div', { className: 'sizes' }, ...sizes.map(x => x[2])),
+      homeLabel,
       el('label', {}, 'Regular price', price),
       el('label', {}, 'New front photo (leave empty to keep)', newFront),
       el('label', {}, 'New back photo (leave empty to keep)', newBack),
-      el('button', { type: 'button', textContent: 'Save changes', onclick: () => update(s, name, price.value, newFront.files[0], newBack.files[0]) }));
-    cards.push(el('section', {}, picture(src, name, '₱' + s.price + ' before 10% off'),
+      el('label', {}, 'New side photo (leave empty to keep)', newSide),
+      el('button', { type: 'button', textContent: 'Save changes', onclick: () => update(key, s, name, price.value,
+        { front: newFront.files[0], back: newBack.files[0], side: newSide.files[0] },
+        { name: newName.value.trim(), soldOut: sizes.filter(x => x[1].checked).map(x => x[0]), home: home.checked }) }));
+    const sold = (set.soldOut || []).length;
+    const note = '₱' + s.price + ' before 10% off' + (sold === SIZES.length ? ' · Sold out' : sold ? ' · Sold out: ' + set.soldOut.join(', ') : '');
+    cards.push(el('section', {}, picture(src, name, note),
       el('div', { className: 'two' },
         el('button', { type: 'button', className: 'plain', textContent: 'Edit', onclick: () => { edit.hidden = !edit.hidden; } }),
-        el('button', { type: 'button', className: 'plain danger', textContent: 'Delete', onclick: () => remove(s, name) })),
+        el('button', { type: 'button', className: 'plain danger', textContent: 'Delete', onclick: () => remove(key, s, name) })),
       edit));
   }
   $('list').replaceChildren(...cards);
@@ -121,7 +180,7 @@ async function commit(message, changes) {
   for (const c of changes) {
     let sha = c.sha;
     if (c.file) sha = (await api('git/blobs', 'POST', { content: await base64(c.file), encoding: 'base64' })).sha;
-    tree.push({ path: 'shirts/' + c.name, mode: '100644', type: 'blob', sha });
+    tree.push({ path: 'shirts/' + c.name, mode: '100644', type: 'blob', ...(c.content === undefined ? { sha } : { content: c.content }) });
   }
   const made = await api('git/trees', 'POST', { base_tree: base, tree });
   const done = await api('git/commits', 'POST', { message, tree: made.sha, parents: [head] });
@@ -152,21 +211,41 @@ async function run(working, job) {
 
 const LATER = ' The website updates in a few minutes.';
 
-function remove(s, name) {
-  if (!confirm(`Delete "${name}" and its photos from the website?`)) return;
+function remove(key, s, name) {
+  $('ask-text').textContent = `"${name}" and its photos will be removed from the website.`;
+  $('yes').onclick = () => { $('ask').close(); erase(key, s, name); };
+  $('ask').showModal();
+  $('no').focus();
+}
+
+$('no').onclick = () => $('ask').close();
+
+const settingsFile = all => ({ name: 'settings.json', content: JSON.stringify(all, null, 1) });
+
+function erase(key, s, name) {
   run('Deleting…', async () => {
-    await commit('Delete ' + s.prefix, s.files.map(x => ({ name: x.name, sha: null })));
+    const changes = s.files.map(x => ({ name: x.name, sha: null }));
+    const all = await readSettings(await api('contents/shirts?ref=' + BRANCH));
+    if (all[key]) { delete all[key]; changes.push(settingsFile(all)); }
+    await commit('Delete ' + s.prefix, changes);
     await load();
     return name + ' was deleted.' + LATER;
   });
 }
 
-function update(s, name, value, front, back) {
+function update(key, s, name, value, fresh, want) {
   run('Saving…', async () => {
     const price = Number(value);
     if (!Number.isInteger(price) || price < 1) throw new Error('Use a whole number for the price.');
-    checkPhotos([front, back]);
-    const fresh = { front, back }, changes = [];
+    checkPhotos(Object.values(fresh));
+    const changes = [];
+    const all = await readSettings(await api('contents/shirts?ref=' + BRANCH));
+    const before = all[key] || {}, after = {};
+    const renamed = want.name && want.name !== name ? want.name : before.name;
+    if (renamed) after.name = renamed;
+    if (want.soldOut.length) after.soldOut = want.soldOut;
+    if (want.home !== !key.includes('--')) after.home = want.home;
+    const settled = JSON.stringify(after) === JSON.stringify(before);
     for (const view of ['front', 'back', 'side']) {
       const olds = s.files.filter(x => x.view === view), file = fresh[view], old = olds[0];
       if (!file && !old) continue;
@@ -174,6 +253,10 @@ function update(s, name, value, front, back) {
       if (!file && target === old.name) continue;
       changes.push(...olds.filter(x => x.name !== target).map(x => ({ name: x.name, sha: null })));
       changes.push(file ? { name: target, file } : { name: target, sha: old.sha });
+    }
+    if (!settled) {
+      if (Object.keys(after).length) all[key] = after; else delete all[key];
+      changes.push(settingsFile(all));
     }
     if (!changes.length) return 'Nothing was changed.';
     await commit('Update ' + s.prefix, changes);
@@ -190,12 +273,12 @@ f.addEventListener('submit', e => {
   run('Uploading…', async () => {
     const shirt = slug(f.shirt.value), color = slug(f.color.value), price = Number(f.price.value);
     if (!shirt || !color || !Number.isInteger(price)) throw new Error('Use letters or numbers for the name and color, and a whole number for the price.');
-    const front = f.front.files[0], back = f.back.files[0];
-    checkPhotos([front, back]);
+    const front = f.front.files[0], back = f.back.files[0], side = f.side.files[0];
+    checkPhotos([front, back, side]);
     await load();
     const prefix = `${shirt}--${color}`;
     if (shirts[prefix]) throw new Error('That shirt is already uploaded. Use Edit below.');
-    await commit('Add ' + prefix, [['front', front], ['back', back]].filter(x => x[1])
+    await commit('Add ' + prefix, [['front', front], ['back', back], ['side', side]].filter(x => x[1])
       .map(([view, file]) => ({ name: `${prefix}_${price}_${view}.${EXT[file.type]}`, file })));
     f.reset();
     await load();
