@@ -764,7 +764,7 @@ html{scroll-padding-top:4rem}
         >
           Send Message
         </button>
-        <p class="text-center text-xs text-neutral-700">This opens your email app. You can also <a href="https://www.facebook.com/share/1DwM1qqv48/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" class="underline font-semibold">message us on Facebook</a>.</p>
+        <p class="text-center text-xs text-neutral-700">You can also <a href="https://www.facebook.com/share/1DwM1qqv48/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" class="underline font-semibold">message us on Facebook</a>.</p>
       </form>
     </div>
 
@@ -1792,12 +1792,25 @@ html{scroll-padding-top:4rem}
     }
 
     // Contact Form
-    function handleContactSubmit(e) {
+    async function handleContactSubmit(e) {
       e.preventDefault();
-      const from = e.target.querySelector('input[type=email]').value;
-      const text = e.target.querySelector('textarea').value;
-      openEmail('Website inquiry - THE GOOD TRADE', `${text}\n\nReply to: ${from}`);
-      showToast('Press Send in your email app to deliver your message');
+      const form = e.target, button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      button.textContent = 'Sending…';
+      try {
+        const res = await fetch('https://script.google.com/macros/s/AKfycbzsIF7ib-ob03hwTZGy10vnhz3XVHani2DFCKoh-i2U9HuEa4q5-h56dQlES9L4qk9A/exec', {
+          method: 'POST',
+          body: new URLSearchParams({ email: form.querySelector('input[type="email"]').value, message: form.querySelector('textarea').value })
+        });
+        if ((await res.text()) !== 'ok') throw new Error();
+        form.reset();
+        showToast('Message sent');
+      } catch (err) {
+        showToast('Message not sent. Please message us on Facebook.');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Send Message';
+      }
     }
 
     // Toast Notification
