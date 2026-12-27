@@ -2112,6 +2112,12 @@ html{scroll-padding-top:4rem}
   const COLORS = ['black', 'white', 'lavender', 'khaki', 'green', 'red', 'blue', 'navy', 'gray', 'grey', 'brown', 'beige', 'cream', 'pink', 'purple', 'yellow', 'orange', 'maroon', 'sand'];
 
   async function listFiles() {
+
+    // On Vercel, build.js writes this list. Without it (GitHub Pages), ask GitHub.
+    try {
+      const list = await fetch('shirts.json', { cache: 'no-cache' });
+      if (list.ok) return await list.json();
+    } catch (e) {}
     const key = 'shirts:' + owner + '/' + repo;
     let saved = null;
     try { saved = JSON.parse(sessionStorage.getItem(key)); } catch (e) {}
