@@ -4,72 +4,203 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Add a shirt | The Good Trade</title>
+<title>Manage shirts | The Good Trade</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#f0f0ed;color:#171717;margin:0;padding:16px}
-form{max-width:420px;margin:0 auto;background:#fff;border-radius:16px;padding:20px}
-h1{font-size:20px;margin:0 0 4px}
+main{max-width:420px;margin:0 auto}
+section,form{background:#fff;border-radius:16px;padding:20px;margin-bottom:12px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:0 0 4px}
 p{font-size:13px;color:#525252}
 label{display:block;font-size:13px;font-weight:600;margin-top:12px}
 input{width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border:1px solid #ccc;border-radius:10px;font-size:16px}
 button{width:100%;margin-top:16px;padding:14px;border:0;border-radius:99px;background:#171717;color:#fff;font-weight:700;font-size:15px}
 button:disabled{opacity:.5}
-#msg{font-weight:600;white-space:pre-line}
+button.plain{background:#fff;color:#171717;border:1px solid #171717;margin-top:8px;padding:10px}
+button.danger{color:#b91c1c;border-color:#b91c1c}
+.row{display:flex;gap:12px;align-items:center}
+.row img{width:72px;height:72px;object-fit:contain;background:#e5e5e2;border-radius:10px}
+.two{display:flex;gap:8px}
+#msg{position:sticky;top:8px;font-weight:600;white-space:pre-line;background:#171717;color:#fff;border-radius:12px;padding:12px}
+#msg:empty{display:none}
+[hidden]{display:none}
 </style>
 </head>
 <body>
+<main>
+<section>
+  <h1>Manage shirts</h1>
+  <label>Upload key<input id="key" type="password" autocomplete="current-password"></label>
+  <button id="show" type="button">Show my shirts</button>
+</section>
+<p id="msg" role="status"></p>
+<div id="app" hidden>
 <form id="f">
-  <h1>Add a shirt</h1>
-  <p>Shirts added here appear in the catalog.</p>
+  <h2>Add a shirt</h2>
   <p>Use a photo with a plain green or magenta background so it is removed automatically.</p>
   <label>Shirt name<input name="shirt" required placeholder="New Wave"></label>
   <label>Color<input name="color" required placeholder="Black"></label>
   <label>Regular price (the website takes 10% off)<input name="price" type="number" min="1" step="1" required placeholder="599"></label>
   <label>Front photo<input name="front" type="file" accept="image/png,image/jpeg,image/webp" required></label>
   <label>Back photo (optional)<input name="back" type="file" accept="image/png,image/jpeg,image/webp"></label>
-  <label>Upload key<input name="key" type="password" autocomplete="current-password" required></label>
-  <button id="go">Upload shirt</button>
-  <p id="msg" role="status"></p>
+  <button>Upload shirt</button>
 </form>
+<h2>Your shirts</h2>
+<div id="list"></div>
+</div>
+</main>
 <script>
-const REPO = 'James-29-00/GoodTrade';
-const f = document.getElementById('f'), go = document.getElementById('go'), msg = document.getElementById('msg');
+const REPO = 'James-29-00/GoodTrade', BRANCH = 'main';
+const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+// Written into index.html, so they are shown here but cannot be changed here
+const BUILT_IN = [['The Good Trade Est. 2024 Tee — Black', 'images/img01.webp'], ['The Future Tee — Black', 'images/img03.webp']];
+const $ = id => document.getElementById(id), f = $('f'), msg = $('msg');
+let shirts = {}, busy = false;
 const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const title = s => s.split('-').filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const base64 = file => new Promise((ok, bad) => {
   const r = new FileReader();
   r.onload = () => ok(r.result.split(',')[1]); r.onerror = bad; r.readAsDataURL(file);
 });
-f.addEventListener('submit', async e => {
-  e.preventDefault();
-  const shirt = slug(f.shirt.value), color = slug(f.color.value), price = Number(f.price.value);
-  if (!shirt || !color || !Number.isInteger(price)) { msg.textContent = 'Use letters or numbers for the name and color, and a whole number for the price.'; return; }
-  const files = ['front', 'back'].map(view => [view, f[view].files[0]]).filter(x => x[1]);
-  if (files.some(x => x[1].size > 8e6)) { msg.textContent = 'Each photo must be smaller than 8 MB.'; return; }
-  go.disabled = true;
-  const done = [];
-  try {
-    for (const [view, file] of files) {
-      msg.textContent = `Uploading ${view} photo…`;
-      const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[file.type];
-      if (!ext) throw new Error('Use a PNG, JPG or WebP photo.');
-      const name = `${shirt}--${color}_${price}_${view}.${ext}`;
-      const res = await fetch(`https://api.github.com/repos/${REPO}/contents/shirts/${name}`, {
-        method: 'PUT',
-        headers: { Authorization: 'Bearer ' + f.key.value.trim(), Accept: 'application/vnd.github+json' },
-        body: JSON.stringify({ message: 'Add ' + name, content: await base64(file) })
-      });
-      if (res.status === 422) throw new Error(name + ' is already uploaded.');
-      if ([401, 403, 404].includes(res.status)) throw new Error('The upload key is wrong or expired.');
-      if (!res.ok) throw new Error('Upload failed. Please try again.');
-      done.push(view);
-    }
-    f.reset();
-    msg.textContent = 'Uploaded. Wait a few minutes, then refresh the website to check the shirt.';
-  } catch (err) {
-    msg.textContent = (done.length ? `The ${done.join(' and ')} photo was uploaded. ` : '') + (err instanceof TypeError ? 'Check your internet connection and try again.' : err.message);
-  } finally {
-    go.disabled = false;
+
+async function api(path, method = 'GET', body) {
+  const res = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
+    method, cache: 'no-store',
+    headers: { Authorization: 'Bearer ' + $('key').value.trim(), Accept: 'application/vnd.github+json' },
+    body: body && JSON.stringify(body)
+  });
+  if ([401, 403, 404].includes(res.status)) throw new Error('The upload key is wrong or expired.');
+  if (!res.ok) throw new Error('That did not work. Tap "Show my shirts" and try again.');
+  return res.json();
+}
+
+async function load() {
+  const files = await api('contents/shirts?ref=' + BRANCH);
+  shirts = {};
+  for (const file of files) {
+    const m = file.name.match(/^([a-z0-9-]+)_(\d+)_(front|back|side)\.(png|jpe?g|webp)$/i);
+    if (!m) continue;
+    const s = shirts[m[1].toLowerCase()] ||= { prefix: m[1], price: +m[2], files: [] };
+    s.files.push({ name: file.name, sha: file.sha, view: m[3].toLowerCase(), ext: m[4] });
   }
+  draw();
+  $('app').hidden = false;
+}
+
+function draw() {
+  const picture = (src, name, note) => el('div', { className: 'row' }, el('img', { src, alt: '' }), el('div', {}, el('h2', { textContent: name }), el('p', { textContent: note })));
+  const cards = BUILT_IN.map(([name, src]) => el('section', {}, picture(src, name, 'Built into the website. Cannot be changed here.')));
+  for (const [key, s] of Object.entries(shirts).sort()) {
+    const front = s.files.find(x => x.view === 'front');
+    // A lone side photo (black, white) is shared by several shirts, so it is not listed
+    if (s.files.every(x => x.view === 'side')) continue;
+    const name = title(key);
+    const src = front ? `https://raw.githubusercontent.com/${REPO}/${BRANCH}/shirts/${front.name}?v=${front.sha.slice(0, 8)}` : '';
+    const price = el('input', { type: 'number', min: 1, step: 1, value: s.price });
+    const photo = () => el('input', { type: 'file', accept: Object.keys(EXT).join() });
+    const newFront = photo(), newBack = photo();
+    const edit = el('div', { hidden: true },
+      el('label', {}, 'Regular price', price),
+      el('label', {}, 'New front photo (leave empty to keep)', newFront),
+      el('label', {}, 'New back photo (leave empty to keep)', newBack),
+      el('button', { type: 'button', textContent: 'Save changes', onclick: () => update(s, name, price.value, newFront.files[0], newBack.files[0]) }));
+    cards.push(el('section', {}, picture(src, name, '₱' + s.price + ' before 10% off'),
+      el('div', { className: 'two' },
+        el('button', { type: 'button', className: 'plain', textContent: 'Edit', onclick: () => { edit.hidden = !edit.hidden; } }),
+        el('button', { type: 'button', className: 'plain danger', textContent: 'Delete', onclick: () => remove(s, name) })),
+      edit));
+  }
+  $('list').replaceChildren(...cards);
+}
+
+// All changes go in one commit, so the website never sees a half-finished shirt
+async function commit(message, changes) {
+  const head = (await api('git/ref/heads/' + BRANCH)).object.sha;
+  const base = (await api('git/commits/' + head)).tree.sha;
+  const tree = [];
+  for (const c of changes) {
+    let sha = c.sha;
+    if (c.file) sha = (await api('git/blobs', 'POST', { content: await base64(c.file), encoding: 'base64' })).sha;
+    tree.push({ path: 'shirts/' + c.name, mode: '100644', type: 'blob', sha });
+  }
+  const made = await api('git/trees', 'POST', { base_tree: base, tree });
+  const done = await api('git/commits', 'POST', { message, tree: made.sha, parents: [head] });
+  await api('git/refs/heads/' + BRANCH, 'PATCH', { sha: done.sha });
+}
+
+function checkPhotos(files) {
+  for (const file of files.filter(Boolean)) {
+    if (!EXT[file.type]) throw new Error('Use a PNG, JPG or WebP photo.');
+    if (file.size > 8e6) throw new Error('Each photo must be smaller than 8 MB.');
+  }
+}
+
+async function run(working, job) {
+  if (busy) return;
+  busy = true;
+  document.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  msg.textContent = working;
+  try {
+    msg.textContent = await job() || '';
+  } catch (err) {
+    msg.textContent = err instanceof TypeError ? 'Check your internet connection and try again.' : err.message;
+  } finally {
+    busy = false;
+    document.querySelectorAll('button').forEach(b => { b.disabled = false; });
+  }
+}
+
+const LATER = ' The website updates in a few minutes.';
+
+function remove(s, name) {
+  if (!confirm(`Delete "${name}" and its photos from the website?`)) return;
+  run('Deleting…', async () => {
+    await commit('Delete ' + s.prefix, s.files.map(x => ({ name: x.name, sha: null })));
+    await load();
+    return name + ' was deleted.' + LATER;
+  });
+}
+
+function update(s, name, value, front, back) {
+  run('Saving…', async () => {
+    const price = Number(value);
+    if (!Number.isInteger(price) || price < 1) throw new Error('Use a whole number for the price.');
+    checkPhotos([front, back]);
+    const fresh = { front, back }, changes = [];
+    for (const view of ['front', 'back', 'side']) {
+      const olds = s.files.filter(x => x.view === view), file = fresh[view], old = olds[0];
+      if (!file && !old) continue;
+      const target = `${s.prefix}_${price}_${view}.${file ? EXT[file.type] : old.ext}`;
+      if (!file && target === old.name) continue;
+      changes.push(...olds.filter(x => x.name !== target).map(x => ({ name: x.name, sha: null })));
+      changes.push(file ? { name: target, file } : { name: target, sha: old.sha });
+    }
+    if (!changes.length) return 'Nothing was changed.';
+    await commit('Update ' + s.prefix, changes);
+    await load();
+    return name + ' was updated.' + LATER;
+  });
+}
+
+$('show').onclick = () => run('Loading…', load);
+$('key').onkeydown = e => { if (e.key === 'Enter') $('show').click(); };
+
+f.addEventListener('submit', e => {
+  e.preventDefault();
+  run('Uploading…', async () => {
+    const shirt = slug(f.shirt.value), color = slug(f.color.value), price = Number(f.price.value);
+    if (!shirt || !color || !Number.isInteger(price)) throw new Error('Use letters or numbers for the name and color, and a whole number for the price.');
+    const front = f.front.files[0], back = f.back.files[0];
+    checkPhotos([front, back]);
+    await load();
+    const prefix = `${shirt}--${color}`;
+    if (shirts[prefix]) throw new Error('That shirt is already uploaded. Use Edit below.');
+    await commit('Add ' + prefix, [['front', front], ['back', back]].filter(x => x[1])
+      .map(([view, file]) => ({ name: `${prefix}_${price}_${view}.${EXT[file.type]}`, file })));
+    f.reset();
+    await load();
+    return 'Uploaded.' + LATER;
+  });
 });
 </script>
 </body>
