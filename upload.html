@@ -43,13 +43,13 @@ button.red{background:#b91c1c}
 <div id="app" hidden>
 <form id="f">
   <h2>Add a shirt</h2>
+  <p>New shirts appear in the Catalog only.</p>
   <p>Use a photo with a plain green or magenta background so it is removed automatically.</p>
   <label>Shirt name<input name="shirt" required placeholder="New Wave"></label>
   <label>Color<input name="color" required placeholder="Black"></label>
   <label>Regular price (the website takes 10% off)<input name="price" type="number" min="1" step="1" required placeholder="599"></label>
   <label>Front photo<input name="front" type="file" accept="image/png,image/jpeg,image/webp" required></label>
   <label>Back photo (optional)<input name="back" type="file" accept="image/png,image/jpeg,image/webp"></label>
-  <label>Side photo (optional)<input name="side" type="file" accept="image/png,image/jpeg,image/webp"></label>
   <button>Upload shirt</button>
 </form>
 <h2>Your shirts</h2>
@@ -144,7 +144,7 @@ function draw() {
     const src = front ? `https://raw.githubusercontent.com/${REPO}/${BRANCH}/shirts/${front.name}?v=${front.sha.slice(0, 8)}` : '';
     const price = el('input', { type: 'number', min: 1, step: 1, value: s.price });
     const photo = () => el('input', { type: 'file', accept: Object.keys(EXT).join() });
-    const newFront = photo(), newBack = photo(), newSide = photo();
+    const newFront = photo(), newBack = photo();
     const newName = el('input', { value: name, maxLength: 80 });
     const tick = (text, checked) => { const box = el('input', { type: 'checkbox', checked }); return [box, el('label', { className: 'check' }, box, text)]; };
     const sizes = SIZES.map(size => [size, ...tick(size, (set.soldOut || []).includes(size))]);
@@ -157,9 +157,8 @@ function draw() {
       el('label', {}, 'Regular price', price),
       el('label', {}, 'New front photo (leave empty to keep)', newFront),
       el('label', {}, 'New back photo (leave empty to keep)', newBack),
-      el('label', {}, 'New side photo (leave empty to keep)', newSide),
       el('button', { type: 'button', textContent: 'Save changes', onclick: () => update(key, s, name, price.value,
-        { front: newFront.files[0], back: newBack.files[0], side: newSide.files[0] },
+        { front: newFront.files[0], back: newBack.files[0] },
         { name: newName.value.trim(), soldOut: sizes.filter(x => x[1].checked).map(x => x[0]), home: home.checked }) }));
     const sold = (set.soldOut || []).length;
     const note = '₱' + s.price + ' before 10% off' + (sold === SIZES.length ? ' · Sold out' : sold ? ' · Sold out: ' + set.soldOut.join(', ') : '');
@@ -245,6 +244,7 @@ function update(key, s, name, value, fresh, want) {
     if (renamed) after.name = renamed;
     if (want.soldOut.length) after.soldOut = want.soldOut;
     if (want.home !== !key.includes('--')) after.home = want.home;
+    if (want.home && (before.added || before.home !== true && key.includes('--'))) after.added = before.added || Date.now();
     const settled = JSON.stringify(after) === JSON.stringify(before);
     for (const view of ['front', 'back', 'side']) {
       const olds = s.files.filter(x => x.view === view), file = fresh[view], old = olds[0];
@@ -273,13 +273,14 @@ f.addEventListener('submit', e => {
   run('Uploading…', async () => {
     const shirt = slug(f.shirt.value), color = slug(f.color.value), price = Number(f.price.value);
     if (!shirt || !color || !Number.isInteger(price)) throw new Error('Use letters or numbers for the name and color, and a whole number for the price.');
-    const front = f.front.files[0], back = f.back.files[0], side = f.side.files[0];
-    checkPhotos([front, back, side]);
+    const front = f.front.files[0], back = f.back.files[0];
+    checkPhotos([front, back]);
     await load();
     const prefix = `${shirt}--${color}`;
     if (shirts[prefix]) throw new Error('That shirt is already uploaded. Use Edit below.');
-    await commit('Add ' + prefix, [['front', front], ['back', back], ['side', side]].filter(x => x[1])
-      .map(([view, file]) => ({ name: `${prefix}_${price}_${view}.${EXT[file.type]}`, file })));
+    const changes = [['front', front], ['back', back]].filter(x => x[1])
+      .map(([view, file]) => ({ name: `${prefix}_${price}_${view}.${EXT[file.type]}`, file }));
+    await commit('Add ' + prefix, changes);
     f.reset();
     await load();
     return 'Uploaded.' + LATER;
