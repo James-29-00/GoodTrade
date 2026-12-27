@@ -607,6 +607,11 @@ html{scroll-padding-top:4rem}
 .rack-item.inactive .rack-cut[src*="img09"],.rack-item.inactive .rack-cut[src*="img12"]{margin-top:-5px;clip-path:inset(22px -20px -20px -20px)}
 .rack-item.inactive .rack-cut[src*="img10"],.rack-item.inactive .rack-cut[src*="img11"]{margin-top:-14px;clip-path:inset(31px -20px -20px -20px)}
 </style>
+<style>
+/* Own side photos use the same hook as the front view */
+.rack-item.inactive.own-side .l-side::before{left:calc(50% - 4.3px);top:26px;width:8.7px;height:21.3px;background:url(data:image/png;base64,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) 0 0/100% 100% no-repeat}
+.rack-item.own-side .rack-cut{margin-top:-10px;clip-path:inset(25px -20px -20px -20px)}
+</style>
 </head>
 <body class="antialiased selection:bg-neutral-900 selection:text-white">
 
@@ -1974,7 +1979,7 @@ html{scroll-padding-top:4rem}
         side.className = 'l-side';
         side.innerHTML = `<img class="rack-cut" src="${own.src}" width="${sw}" height="258" style="height:258px;margin-left:${-sw / 2}px;object-fit:fill" alt="" draggable="false">`;
         wrap.appendChild(side);
-        el.classList.add('has-side');
+        el.classList.add('has-side', 'own-side');
       }
     });
   }
@@ -2323,7 +2328,8 @@ html{scroll-padding-top:4rem}
       if (cut.back) p.photo.back = cut.back.src;
       if (cut.front) OWN_HANGER.add(cut.front.src);
       if (cut.back) OWN_HANGER.add(cut.back.src);
-      if (cut.side) p.side = cut.side;
+      const side = cut.side || groups[slug.split('-').pop()]?.cut.side;
+      if (side) p.side = side;
       // No side photo yet: hang it sideways using the current photo closest in color
       else if (p.id.startsWith('shirt-')) p.sideAs = ({ white: 'thegoodtrade-triple-good-white', lavender: 'tgt-est2024-lavender', khaki: 'tgt-est2024-khaki' })[slug.split('-').pop()] || 'tgt-smoke-black';
       changed = true;
