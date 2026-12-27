@@ -2334,6 +2334,8 @@ html{scroll-padding-top:4rem}
       else if (p.id.startsWith('shirt-')) p.sideAs = ({ white: 'thegoodtrade-triple-good-white', lavender: 'tgt-est2024-lavender', khaki: 'tgt-est2024-khaki' })[slug.split('-').pop()] || 'tgt-smoke-black';
       changed = true;
     }
+    const blackSide = groups.black?.cut.side;
+    if (blackSide) products.filter(p => !p.side && /black|better-together/.test(p.id)).forEach(p => { p.side = blackSide; changed = true; });
     if (!changed) return;
     try { TRIAL_TEE = await cleanRim(); } catch (e) {}
     await Promise.all(products.map(async p => {
