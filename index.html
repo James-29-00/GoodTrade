@@ -2098,10 +2098,10 @@ html{scroll-padding-top:4rem}
   // Shirts added by uploading photos to the "shirts" folder on GitHub Pages
   // File name: name-color_price_view.png   (view = front, back or side)
   // Elsewhere (such as opening the file on your computer) there is nothing to wait for
-  if (!location.hostname.endsWith('.github.io')) { document.getElementById('hero').classList.remove('loading'); return; }
-  const owner = location.hostname.split('.')[0];
-  const first = location.pathname.split('/')[1] || '';
-  const repo = first && !/\.html?$/i.test(first) ? first : owner + '.github.io';
+  const pages = location.hostname.endsWith('.github.io');
+  const owner = pages ? location.hostname.split('.')[0] : 'James-29-00';
+  const first = location.pathname.split('/')[1];
+  const repo = !pages ? 'GoodTrade' : first && !/\.html?$/i.test(first) ? first : owner + '.github.io';
 
   const KNOWN = {
     'est-2024-lavender': 'tgt-est2024-lavender', 'est-2024-black': 'tgt-est2024-black',
