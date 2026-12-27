@@ -13,3 +13,4 @@ const files = fs.readdirSync('shirts', { withFileTypes: true })
 
 fs.writeFileSync('shirts.json', JSON.stringify(files));
 console.log('shirts.json: ' + files.length + ' files');
+
