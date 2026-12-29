@@ -327,7 +327,7 @@
       z-index: 2;
     }
     .rack-item, .rack-item.active, .rack-item.inactive {
-      transition: opacity .4s ease, transform .7s cubic-bezier(.22,1,.36,1);
+      transition: opacity .4s ease;
       will-change: transform;
     }
     .view-front .l-side, .view-front .l-front {
@@ -347,15 +347,6 @@
       transition: none !important;
     }
     .view-front .l-side { transform-origin: 50% 28px; }
-    /* Gentle idle sway from the rod, each tee slightly out of step */
-    .rack-item .view-front { transform-origin: 50% 28px; animation: tee-sway 7s ease-in-out infinite alternate; }
-    .rack-item:nth-child(2n) .view-front { animation-duration: 8s; animation-delay: -2s; }
-    .rack-item:nth-child(3n) .view-front { animation-duration: 9s; animation-delay: -4s; }
-    @keyframes tee-sway { from { transform: rotate(-.7deg); } to { transform: rotate(.7deg); } }
-    @media (prefers-reduced-motion: reduce) {
-      .rack-item .view-front { animation: none; }
-      .rack-item, .rack-item.active, .rack-item.inactive { transition: none; }
-    }
     .rack-cut {
       position: absolute;
       top: 28px;
@@ -2015,19 +2006,12 @@ html{scroll-padding-top:4rem}
     front.style.transform = `skewX(${lag}deg)`;
     const side = el.querySelector('.l-side');
     if (side) side.style.transform = `skewX(${lag}deg)`;
-    if (el.classList.contains('has-side')) {
-      // Swivel from side view to front view; only one view is visible, always solid
-      const t = Math.max(0, Math.min(1, s.t)), face = t >= 0.5;
-      side.style.opacity = s.done ? '' : face ? 0 : 1;
-      el.querySelectorAll('.l-front, .l-hook').forEach(n => { n.style.opacity = s.done ? '' : face ? 1 : 0; });
-      if (!s.done && face) front.style.transform += ` scaleX(${0.25 + 1.5 * (t - 0.5)})`;
-    }
     el.style.translate = s.x ? s.x.toFixed(2) + 'px 0' : '';
     el.style.rotate = s.a ? (s.a * 57.3).toFixed(2) + 'deg' : '';
   }
 
   function tick(now) {
-    const dt = 0.72 * Math.max(0.001, Math.min((now - last) / 1000, 1 / 30)); // 0.72 = slower swing
+    const dt = Math.max(0.001, Math.min((now - last) / 1000, 1 / 30));
     last = now;
     let moving = false;
     items().forEach((el, i) => {
@@ -2036,9 +2020,9 @@ html{scroll-padding-top:4rem}
       const goal = i === activeIndex ? 1 : 0;
       const ax = -130 * s.x - 22 * s.v;  // slide into the new place
       s.v += ax * dt; s.x += s.v * dt;
-      s.w += (ax * 0.0009 - 42 * s.a - 3.4 * s.w) * dt;  // pendulum
+      s.w += (ax * 0.0009 - 42 * s.a - 2.6 * s.w) * dt;  // pendulum
       s.a = clamp(s.a + s.w * dt, 0.14);
-      s.tv += (90 * (goal - s.t) - 19 * s.tv) * dt; s.t += s.tv * dt;
+      s.tv += (90 * (goal - s.t) - 13 * s.tv) * dt; s.t += s.tv * dt;
       s.done = Math.abs(s.x) < 0.3 && Math.abs(s.v) < 3 && Math.abs(s.a) < 0.002 && Math.abs(s.w) < 0.01 && Math.abs(goal - s.t) < 0.004 && Math.abs(s.tv) < 0.03;
       if (s.done) { s.x = s.v = s.a = s.w = s.tv = 0; s.t = goal; } else moving = true;
       paint(el, s);
